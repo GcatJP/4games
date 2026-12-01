@@ -19,6 +19,8 @@
         --sun: #ffd23f;
         --ink: #0b3d3a;
         --white: #fffdf8;
+        --orange-dark: #c45a1a;
+        --orange-btn: #d4631e;
       }
 
       * {
@@ -424,70 +426,140 @@
         margin-bottom: 8px;
       }
 
-      /* intro/example overlay */
-      .intro-card img {
-        width: clamp(120px, 35vw, 200px);
-        height: clamp(120px, 35vw, 200px);
-        object-fit: contain;
-        margin: 0 auto 14px;
-        display: block;
+      /* ---- help button (header) ---- */
+      .help-btn {
+        background: var(--sun);
+        color: var(--ink);
+        box-shadow: 0 3px 0 #c9a21f;
+        padding: 4px 11px;
       }
-      .intro-card .example-label {
-        font-size: clamp(11px, 2.5vw, 14px);
-        font-weight: bold;
-        color: var(--ocean);
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        margin-bottom: 6px;
-      }
-      .intro-card .example-question-row {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        margin-bottom: 18px;
-      }
-      .intro-card .example-question {
+
+      /* ================= how to play (あそびかた) ================= */
+      .help-card {
+        background: var(--white);
+        border: 4px solid var(--sun);
+        border-radius: 24px;
+        box-shadow: 0 10px 0 rgba(0, 0, 0, 0.15);
+        width: 100%;
+        max-width: 400px;
+        max-height: calc(100dvh - 40px);
+        overflow-y: auto;
+        padding: clamp(14px, 4vw, 24px);
         font-family:
-          "Chalkboard SE", "Comic Sans MS", "Segoe Print", sans-serif;
-        font-size: clamp(18px, 4.5vw, 24px);
-        color: var(--ocean-deep);
+          "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN",
+          "BIZ UDPGothic", "Meiryo", sans-serif;
+        color: var(--ink);
       }
-      .speak-btn {
-        background: var(--ocean);
-        color: var(--white);
-        border: none;
-        border-radius: 50%;
-        width: clamp(34px, 8vw, 42px);
-        height: clamp(34px, 8vw, 42px);
+      .help-title {
+        font-family:
+          "Chalkboard SE", "Comic Sans MS", "Segoe Print",
+          "Hiragino Maru Gothic ProN", sans-serif;
+        text-align: center;
+        color: var(--coral);
+        -webkit-text-stroke: 1px var(--orange-dark);
+        font-size: clamp(24px, 7vw, 32px);
+        line-height: 1.2;
+      }
+      .help-sub {
+        text-align: center;
+        font-weight: bold;
+        font-size: clamp(11px, 3vw, 13px);
+        color: var(--orange-btn);
+        margin-bottom: 8px;
+      }
+      .demo {
+        position: relative;
+        width: 260px;
+        max-width: 100%;
+        margin: 0 auto 10px;
+      }
+      .d-fb {
+        position: absolute;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-family: "Chalkboard SE", "Comic Sans MS", sans-serif;
+        font-weight: bold;
+        font-size: 16px;
+        color: #1d7a2c;
+        opacity: 0;
+        transform: scale(0.8);
+        transition:
+          opacity 0.2s,
+          transform 0.2s;
+      }
+      .d-fb.bad {
+        color: #c2522f;
+      }
+      .d-fb.on {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .d-finger {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 5;
+        font-size: 30px;
+        line-height: 1;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          transform 0.6s ease,
+          opacity 0.3s;
+      }
+      .d-finger span {
+        display: block;
+        transition: transform 0.15s;
+      }
+      .d-finger.tap span {
+        transform: scale(0.82);
+      }
+      .steps {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(7px, 2vw, 10px);
+      }
+      .steps li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: clamp(15px, 4.4vw, 19px);
+        font-weight: bold;
+        line-height: 1.5;
+      }
+      .steps .num {
         flex-shrink: 0;
-        font-size: clamp(16px, 4vw, 20px);
-        cursor: pointer;
-        box-shadow: 0 3px 0 #0c5b5e;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--orange-dark);
+        color: var(--sun);
         display: flex;
         align-items: center;
         justify-content: center;
-        line-height: 1;
+        font-family: "Chalkboard SE", "Comic Sans MS", sans-serif;
+        font-size: 17px;
+        border: 2px solid var(--sun);
       }
-      .speak-btn:active {
-        transform: translateY(2px);
-        box-shadow: none;
+      .steps em {
+        font-style: normal;
+        color: var(--coral);
       }
-      .speak-btn.speaking {
-        background: var(--coral);
-        box-shadow: 0 3px 0 #c2522f;
-        animation: pulse 0.6s ease-in-out infinite alternate;
-      }
-      @keyframes pulse {
-        from {
-          transform: scale(1);
-        }
-        to {
-          transform: scale(1.12);
-        }
+      .tip {
+        margin: clamp(10px, 3vw, 14px) 0;
+        padding: 8px 12px;
+        background: #fff1c4;
+        border: 2px dashed var(--sun);
+        border-radius: 14px;
+        font-weight: bold;
+        font-size: clamp(13px, 3.7vw, 16px);
+        line-height: 1.5;
+        text-align: center;
       }
       .ok-btn {
-        background: var(--ocean-deep);
+        background: var(--orange-dark);
         color: var(--white);
         border: none;
         border-radius: 999px;
@@ -497,10 +569,120 @@
         font-weight: bold;
         font-size: clamp(16px, 4vw, 20px);
         cursor: pointer;
-        box-shadow: 0 4px 0 #073533;
+        box-shadow: 0 4px 0 #7a3a10;
       }
       .ok-btn:active {
         transform: translateY(3px);
+        box-shadow: none;
+      }
+      .start-btn {
+        display: block;
+        width: 100%;
+        font-size: clamp(18px, 5vw, 22px);
+        padding: 10px 12px;
+      }
+
+      /* demo: type a sentence, get it wrong, fix it, get it right */
+      .demo {
+        height: 196px;
+      }
+      .d-fb {
+        top: 164px;
+      }
+      .tm-pic {
+        position: absolute;
+        left: 95px;
+        top: 0;
+        width: 70px;
+        height: 70px;
+        background: var(--white);
+        border: 3px solid #007286;
+        border-radius: 12px;
+        box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px;
+        transition: border-color 0.2s;
+      }
+      .tm-pic img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+      }
+      .tm-pic.correct {
+        border-color: #5fd66a;
+        animation: glow 1s ease-in-out infinite alternate;
+      }
+      .tm-input {
+        position: absolute;
+        left: 0;
+        top: 78px;
+        width: 100%;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        font-family:
+          "Chalkboard SE", "Comic Sans MS", "Segoe Print", sans-serif;
+        font-size: 16px;
+        font-weight: bold;
+        color: var(--ocean-deep);
+        background: var(--white);
+        border: 3px solid #12600a;
+        border-radius: 12px;
+        white-space: pre;
+        overflow: hidden;
+        transition: border-color 0.2s;
+      }
+      .tm-input.wrong {
+        border-color: var(--coral);
+      }
+      .tm-input.right {
+        border-color: #5fd66a;
+      }
+      .tm-input .bad-word {
+        color: var(--coral);
+        text-decoration: underline;
+        text-decoration-color: var(--coral);
+        text-decoration-thickness: 3px;
+        text-underline-offset: 3px;
+      }
+      .tm-cursor {
+        width: 2px;
+        height: 18px;
+        margin-left: 1px;
+        background: var(--ocean-deep);
+        animation: blink 0.9s steps(2) infinite;
+      }
+      .tm-input.wrong .tm-cursor,
+      .tm-input.right .tm-cursor {
+        display: none;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      .tm-btn {
+        position: absolute;
+        left: 75px;
+        top: 124px;
+        width: 110px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--ocean-deep);
+        color: var(--white);
+        border-radius: 12px;
+        font-weight: bold;
+        font-size: 14px;
+        box-shadow: 0 3px 0 #073533;
+        transition: transform 0.15s;
+      }
+      .tm-btn.press {
+        transform: translateY(2px);
         box-shadow: none;
       }
     </style>
@@ -516,7 +698,14 @@
     <div class="wrap">
       <div class="header">
         <a class="reset-btn" href="unit1.html">⬅️ Back</a>
-        <h1>Unit 1</h1>
+        <h1>Unit 1b</h1>
+        <button
+          class="reset-btn help-btn"
+          id="helpBtn"
+          aria-label="あそびかた (How to play)"
+        >
+          ❓
+        </button>
         <button class="reset-btn" id="resetBtn">Play Again 🦜</button>
       </div>
 
@@ -550,23 +739,52 @@
       </div>
     </div>
 
+    <!-- how to play (shown first; the ❓ button opens it again) -->
     <div class="overlay show" id="introOverlay">
-      <div class="win-card intro-card">
-        <div class="example-label">Example</div>
-        <img id="introImg" src="../images/watch.png" alt="" />
-        <div class="example-question-row">
-          <div class="example-question" id="introQuestion">It's a watch.</div>
-          <button
-            class="speak-btn"
-            id="speakBtn"
-            aria-label="Hear the sentence"
-            type="button"
-          >
-            🔊
-          </button>
+      <div class="help-card" lang="ja">
+        <h2 class="help-title">あそびかた 🦜</h2>
+        <p class="help-sub">Type the Sentence</p>
+
+        <div class="demo">
+          <div class="tm-pic" id="tmPic">
+            <img id="tmImg" src="" alt="" />
+          </div>
+          <div class="tm-input" id="tmInput">
+            <span id="tmText"></span><span class="tm-cursor"></span>
+          </div>
+          <div class="tm-btn" id="tmBtn">Check ✔️</div>
+          <div class="d-fb" id="dFb" aria-hidden="true"></div>
+          <div class="d-finger" id="dFinger" aria-hidden="true">
+            <span>👆</span>
+          </div>
         </div>
-        <p>Type the matching sentence for each picture!</p>
-        <button class="ok-btn" id="introOkBtn">OK</button>
+
+        <ol class="steps">
+          <li>
+            <b class="num">1</b>
+            <span
+              >絵を 見て、その 絵の 英語の 文を <em>タイプ</em> しよう。</span
+            >
+          </li>
+          <li>
+            <b class="num">2</b>
+            <span><em>Check ✔️</em> を おそう。 合ってたら つぎの 問題へ!</span>
+          </li>
+          <li>
+            <b class="num">3</b>
+            <span
+              >まちがえたら <em>赤い ところ</em> が まちがい。 タップして
+              なおそう!</span
+            >
+          </li>
+        </ol>
+
+        <p class="tip">
+          💡 大文字・小文字・「.」(ピリオド)も 同じに 書いてね。<br />
+          全部 こたえたら クリア! ❓を おすと あそびかたが また 見られるよ。
+        </p>
+
+        <button class="ok-btn start-btn" id="introOkBtn">はじめる! 🦜</button>
       </div>
     </div>
 
@@ -581,8 +799,8 @@
 
     <script>
       /* ---- QUESTIONS — replace image paths with your real files ----
-         NOTE: QUESTIONS[0] is also used as the example in the intro
-         popup, and it's always Question 1 in the game (not shuffled).
+         NOTE: QUESTIONS[0] is also used in the how-to-play demo, and it's
+         always Question 1 in the game (not shuffled).
          The rest of the list is shuffled each playthrough. */
       const QUESTIONS = [
         { img: "../images/watch.png", answer: "It's a watch." },
@@ -634,65 +852,6 @@
           playTone(f, now + [0, 0.15, 0.3, 0.45, 0.6, 0.8][i], 0.3, 0.22),
         );
       }
-
-      /* ---- intro/example overlay: always Question 1, taken from QUESTIONS[0] ---- */
-      // Edit QUESTIONS[0] above to change the example sentence/image — this
-      // section and the first question in the game will update automatically.
-      const EXAMPLE_SENTENCE = QUESTIONS[0].answer;
-      document.getElementById("introImg").src = QUESTIONS[0].img;
-      document.getElementById("introQuestion").textContent = EXAMPLE_SENTENCE;
-
-      /* ---- text-to-speech (computer voice) for the example sentence ---- */
-      const speakBtn = document.getElementById("speakBtn");
-      let voicesReady = false;
-      let pickedVoice = null;
-
-      function choosePreferredVoice() {
-        const voices = window.speechSynthesis
-          ? window.speechSynthesis.getVoices()
-          : [];
-        if (!voices.length) return null;
-        // Prefer a clear English voice if one is available.
-        return (
-          voices.find((v) => /en-US/i.test(v.lang) && /female/i.test(v.name)) ||
-          voices.find((v) => /en-US/i.test(v.lang)) ||
-          voices.find((v) => /^en/i.test(v.lang)) ||
-          voices[0]
-        );
-      }
-
-      function speakExample() {
-        if (!("speechSynthesis" in window)) return;
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(EXAMPLE_SENTENCE);
-        utter.lang = "en-US";
-        utter.rate = 0.9;
-        utter.pitch = 1.05;
-        if (pickedVoice) utter.voice = pickedVoice;
-
-        speakBtn.classList.add("speaking");
-        utter.onend = () => speakBtn.classList.remove("speaking");
-        utter.onerror = () => speakBtn.classList.remove("speaking");
-
-        window.speechSynthesis.speak(utter);
-      }
-
-      if ("speechSynthesis" in window) {
-        pickedVoice = choosePreferredVoice();
-        window.speechSynthesis.onvoiceschanged = () => {
-          pickedVoice = choosePreferredVoice();
-        };
-        // Try to auto-play as soon as the page is ready. Some mobile
-        // browsers block speech until there's been a user gesture, so
-        // the 🔊 button is always available as a manual fallback.
-        window.addEventListener("load", () => {
-          setTimeout(speakExample, 350);
-        });
-      } else if (speakBtn) {
-        speakBtn.style.display = "none";
-      }
-
-      speakBtn.addEventListener("click", speakExample);
 
       function shuffle(arr) {
         const a = arr.slice();
@@ -793,7 +952,9 @@
         );
         answerDisplay.classList.remove("show");
         locked = false;
-        answerInput.focus();
+        // don't pop the keyboard up behind the how-to-play screen
+        if (!document.getElementById("introOverlay").classList.contains("show"))
+          answerInput.focus();
       }
 
       function checkAnswer() {
@@ -850,7 +1011,7 @@
       }
 
       function newGame() {
-        // Question 1 is always the same one shown in the example popup
+        // Question 1 is always the same one used in the how-to-play demo
         // (QUESTIONS[0]); everything after it is shuffled.
         gameQuestions = [QUESTIONS[0], ...shuffle(QUESTIONS.slice(1))];
         currentIndex = 0;
@@ -868,14 +1029,140 @@
       document
         .getElementById("playAgainBtn")
         .addEventListener("click", newGame);
-      document.getElementById("introOkBtn").addEventListener("click", () => {
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-        document.getElementById("introOverlay").classList.remove("show");
-        newGame();
-      });
 
       gameQuestions = [QUESTIONS[0], ...shuffle(QUESTIONS.slice(1))];
       loadQuestion();
+
+      /* ---- how-to-play: the first screen. The game starts after "はじめる!" ---- */
+      const introOverlay = document.getElementById("introOverlay");
+      const tmPic = document.getElementById("tmPic");
+      const tmInput = document.getElementById("tmInput");
+      const tmText = document.getElementById("tmText");
+      const tmBtn = document.getElementById("tmBtn");
+      const dFb = document.getElementById("dFb");
+      const dFinger = document.getElementById("dFinger");
+
+      // the demo uses Question 1 (QUESTIONS[0]) with a deliberate typo
+      const DEMO_RIGHT = QUESTIONS[0].answer; // "It's a watch."
+      const DEMO_WRONG = DEMO_RIGHT.replace(/\S+$/, (w) => w.replace(/t/, "")); // "It's a wach."
+      const DEMO_BAD_WORD = DEMO_WRONG.split(" ").pop();
+      document.getElementById("tmImg").src = QUESTIONS[0].img;
+
+      const fpos = (x, y) => `translate(${x - 14}px, ${y - 2}px)`;
+      const F_START = fpos(130, 182);
+      const F_BTN = fpos(130, 142);
+      const F_INPUT = fpos(130, 97);
+      let demoToken = 0;
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      function showFb(text, bad) {
+        dFb.textContent = text;
+        dFb.classList.toggle("bad", !!bad);
+        dFb.classList.add("on");
+      }
+
+      function demoReset() {
+        tmText.textContent = "";
+        tmInput.className = "tm-input";
+        tmPic.classList.remove("correct");
+        tmBtn.classList.remove("press");
+        dFb.classList.remove("on");
+        dFinger.classList.remove("tap");
+        dFinger.style.transition = "none";
+        dFinger.style.opacity = 0;
+        dFinger.style.transform = F_START;
+        void dFinger.offsetWidth; // apply the reset before animating again
+        dFinger.style.transition = "";
+      }
+
+      async function tap(pressBtn) {
+        dFinger.classList.add("tap");
+        if (pressBtn) tmBtn.classList.add("press");
+        await sleep(200);
+        dFinger.classList.remove("tap");
+        tmBtn.classList.remove("press");
+      }
+
+      function stopDemo() {
+        demoToken++;
+      }
+
+      async function runDemo() {
+        const token = ++demoToken;
+        const wait = async (ms) => {
+          await sleep(ms);
+          return token === demoToken;
+        };
+        // type a string one letter at a time
+        const typeText = async (str) => {
+          tmText.textContent = "";
+          for (const ch of str) {
+            tmText.textContent += ch;
+            if (!(await wait(90))) return false;
+          }
+          return true;
+        };
+
+        while (token === demoToken) {
+          demoReset();
+          if (!(await wait(800))) return;
+
+          // 1. type a sentence (with a mistake)
+          if (!(await typeText(DEMO_WRONG))) return;
+          if (!(await wait(600))) return;
+
+          // 2. press Check -> the wrong word turns red
+          dFinger.style.opacity = 1;
+          dFinger.style.transform = F_BTN;
+          if (!(await wait(800))) return;
+          await tap(true);
+          tmInput.classList.add("wrong");
+          tmText.innerHTML = DEMO_WRONG.split(" ")
+            .map((w) =>
+              w === DEMO_BAD_WORD ? `<span class="bad-word">${w}</span>` : w,
+            )
+            .join(" ");
+          showFb("❌ Try again!", true);
+          if (!(await wait(1800))) return;
+
+          // 3. tap the box to fix it, and type the right sentence
+          dFinger.style.transform = F_INPUT;
+          if (!(await wait(800))) return;
+          await tap(false);
+          tmInput.classList.remove("wrong");
+          dFb.classList.remove("on");
+          if (!(await wait(400))) return;
+          if (!(await typeText(DEMO_RIGHT))) return;
+          if (!(await wait(600))) return;
+
+          // 4. press Check again -> correct!
+          dFinger.style.transform = F_BTN;
+          if (!(await wait(800))) return;
+          await tap(true);
+          tmInput.classList.add("right");
+          tmPic.classList.add("correct");
+          showFb("🎉 That's right!");
+          dFinger.style.opacity = 0;
+          if (!(await wait(2800))) return;
+        }
+      }
+
+      let introSeen = false;
+      document.getElementById("introOkBtn").addEventListener("click", () => {
+        stopDemo();
+        introOverlay.classList.remove("show");
+        if (!introSeen) {
+          introSeen = true;
+          newGame(); // first time: start the game
+        } else {
+          answerInput.focus(); // reopened with the ❓ button: back to the game
+        }
+      });
+      document.getElementById("helpBtn").addEventListener("click", () => {
+        introOverlay.classList.add("show");
+        runDemo();
+      });
+      runDemo();
     </script>
   </body>
 </html>

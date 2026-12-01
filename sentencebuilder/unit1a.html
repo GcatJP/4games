@@ -41,6 +41,7 @@
         --chip-text: #f6c948;
         --good: #4caf7d;
         --bad: #e0483c;
+        --ink: #0b3d3a;
       }
       .cloud {
         position: absolute;
@@ -418,12 +419,289 @@
           margin-top: clamp(60px, 14vw, 110px);
         }
       }
+
+      .overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(11, 61, 58, 0.72);
+        align-items: center;
+        justify-content: center;
+        z-index: 70;
+        padding: 20px;
+      }
+      .overlay.show {
+        display: flex;
+      }
+      .help-fab {
+        position: fixed;
+        top: max(20px, env(safe-area-inset-top, 20px));
+        right: clamp(10px, 4vw, 24px);
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        background: var(--sun);
+        color: var(--ink);
+        border: 3px solid var(--chip-border);
+        border-radius: 50%;
+        font-family: inherit;
+        font-weight: bold;
+        font-size: 1.3rem;
+        cursor: pointer;
+        box-shadow: 0 3px 0 #c9a21f;
+        transition: transform 0.1s ease;
+      }
+      .help-fab:active {
+        transform: translateY(2px);
+      }
+
+      /* ================= how to play (あそびかた) ================= */
+      .help-card {
+        background: var(--white);
+        border: 4px solid var(--sun);
+        border-radius: 24px;
+        box-shadow: 0 10px 0 rgba(0, 0, 0, 0.15);
+        width: 100%;
+        max-width: 400px;
+        max-height: calc(100dvh - 40px);
+        overflow-y: auto;
+        padding: clamp(14px, 4vw, 24px);
+        font-family:
+          "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN",
+          "BIZ UDPGothic", "Meiryo", sans-serif;
+        color: var(--ink);
+      }
+      .help-title {
+        font-family:
+          "Chalkboard SE", "Comic Sans MS", "Segoe Print",
+          "Hiragino Maru Gothic ProN", sans-serif;
+        text-align: center;
+        color: var(--coral);
+        -webkit-text-stroke: 1px var(--orange-dark);
+        font-size: clamp(24px, 7vw, 32px);
+        line-height: 1.2;
+      }
+      .help-sub {
+        text-align: center;
+        font-weight: bold;
+        font-size: clamp(11px, 3vw, 13px);
+        color: var(--orange-btn);
+        margin-bottom: 8px;
+      }
+      .demo {
+        position: relative;
+        width: 260px;
+        max-width: 100%;
+        margin: 0 auto 10px;
+      }
+      .d-fb {
+        position: absolute;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-family: "Chalkboard SE", "Comic Sans MS", sans-serif;
+        font-weight: bold;
+        font-size: 16px;
+        color: #1d7a2c;
+        opacity: 0;
+        transform: scale(0.8);
+        transition:
+          opacity 0.2s,
+          transform 0.2s;
+      }
+      .d-fb.bad {
+        color: #c2522f;
+      }
+      .d-fb.on {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .d-finger {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 5;
+        font-size: 30px;
+        line-height: 1;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(116px, 150px);
+        transition:
+          transform 0.6s ease,
+          opacity 0.3s;
+      }
+      .d-finger span {
+        display: block;
+        transition: transform 0.15s;
+      }
+      .d-finger.tap span {
+        transform: scale(0.82);
+      }
+      .steps {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(7px, 2vw, 10px);
+      }
+      .steps li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: clamp(15px, 4.4vw, 19px);
+        font-weight: bold;
+        line-height: 1.5;
+      }
+      .steps .num {
+        flex-shrink: 0;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--orange-dark);
+        color: var(--sun);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Chalkboard SE", "Comic Sans MS", sans-serif;
+        font-size: 17px;
+        border: 2px solid var(--sun);
+      }
+      .steps em {
+        font-style: normal;
+        color: var(--coral);
+      }
+      .tip {
+        margin: clamp(10px, 3vw, 14px) 0;
+        padding: 8px 12px;
+        background: #fff1c4;
+        border: 2px dashed var(--sun);
+        border-radius: 14px;
+        font-weight: bold;
+        font-size: clamp(13px, 3.7vw, 16px);
+        line-height: 1.5;
+        text-align: center;
+      }
+      .ok-btn {
+        background: var(--orange-dark);
+        color: var(--white);
+        border: none;
+        border-radius: 999px;
+        padding: 12px 32px;
+        font-family:
+          "Chalkboard SE", "Comic Sans MS", "Segoe Print", sans-serif;
+        font-weight: bold;
+        font-size: clamp(16px, 4vw, 20px);
+        cursor: pointer;
+        box-shadow: 0 4px 0 #7a3a10;
+      }
+      .ok-btn:active {
+        transform: translateY(3px);
+        box-shadow: none;
+      }
+      .start-btn {
+        display: block;
+        width: 100%;
+        font-size: clamp(18px, 5vw, 22px);
+        padding: 10px 12px;
+      }
+
+      /* demo: tap / drag the words into the box, then press Check */
+      .demo {
+        height: 196px;
+      }
+      .d-fb {
+        top: 178px;
+      }
+      .d-zone {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 260px;
+        height: 52px;
+        border: 3px dashed #cfd8dc;
+        border-radius: 12px;
+        background: #fbfbf4;
+        transition:
+          border-color 0.2s,
+          background 0.2s;
+      }
+      .d-zone span {
+        position: absolute;
+        left: 12px;
+        top: 13px;
+        color: #b7bfc2;
+        font-size: 14px;
+        font-style: italic;
+        white-space: nowrap;
+        transition: opacity 0.2s;
+      }
+      .d-zone.has span {
+        opacity: 0;
+      }
+      .d-zone.ok {
+        border-color: var(--good);
+        background: #e9f9f0;
+      }
+      .d-chip {
+        position: absolute;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--chip-bg);
+        color: var(--chip-text);
+        border: 2px solid var(--chip-border);
+        border-radius: 9px;
+        font-weight: bold;
+        font-size: 14px;
+        white-space: nowrap;
+        transition:
+          left 0.6s ease,
+          top 0.6s ease,
+          transform 0.15s;
+      }
+      .d-chip.pop {
+        transform: scale(1.12);
+        box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3);
+        z-index: 4;
+      }
+      .d-check {
+        position: absolute;
+        left: 84px;
+        top: 142px;
+        width: 92px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        background: var(--orange-btn);
+        box-shadow: 0 3px 0 var(--orange-dark);
+        color: var(--white);
+        font-weight: bold;
+        font-size: 14px;
+        transition: transform 0.15s;
+      }
+      .d-check.press {
+        transform: translateY(2px);
+        box-shadow: none;
+      }
     </style>
   </head>
 
   <body>
     <img class="cloud" src="../images/d4.png" alt="" />
     <a class="back-btn" href="unit1.html">←</a>
+    <button
+      class="help-fab"
+      id="helpBtn"
+      type="button"
+      aria-label="あそびかた (How to play)"
+    >
+      ?
+    </button>
     <div class="rotate-message">
       <p>📱 Please rotate to portrait mode 📱</p>
     </div>
@@ -473,6 +751,53 @@
             ↺ Play Again
           </button>
         </div>
+      </div>
+    </div>
+
+    <div class="overlay show" id="introOverlay">
+      <div class="help-card" lang="ja">
+        <h2 class="help-title">あそびかた 🏔️</h2>
+        <p class="help-sub">Build the Sentence</p>
+
+        <div class="demo">
+          <div class="d-zone" id="dZone" aria-hidden="true">
+            <span>Drop words here…</span>
+          </div>
+          <div id="dChips" aria-hidden="true"></div>
+          <div class="d-check" id="dCheck" aria-hidden="true">✓ Check</div>
+          <div class="d-fb" id="dFb" aria-hidden="true"></div>
+          <div class="d-finger" id="dFinger" aria-hidden="true">
+            <span>👆</span>
+          </div>
+        </div>
+
+        <ol class="steps">
+          <li>
+            <b class="num">1</b>
+            <span
+              >ことばを <em>タップ</em> か <em>ドラッグ</em>して、上の 四角に
+              入れよう。</span
+            >
+          </li>
+          <li>
+            <b class="num">2</b>
+            <span>正しい <em>順番</em>に 並べよう。</span>
+          </li>
+          <li>
+            <b class="num">3</b>
+            <span
+              ><em>✓ Check</em> を タップ! 合って いたら <em>Next →</em></span
+            >
+          </li>
+        </ol>
+
+        <p class="tip">
+          💡 「?」も ことばの 1つ。 わすれずに 並べよう!<br />
+          四角の 中の ことばを タップすると もどせるよ。<br />
+          ↺ Reset で 最初から やりなおせるよ。
+        </p>
+
+        <button class="ok-btn start-btn" id="introOkBtn">はじめる! 🏔️</button>
       </div>
     </div>
 
@@ -834,7 +1159,158 @@
         .getElementById("playAgainBtn")
         .addEventListener("click", startGame);
 
-      startGame();
+      /* ---- how-to-play: the first screen. The game starts after "はじめる!" ---- */
+      const introOverlay = document.getElementById("introOverlay");
+      const dZone = document.getElementById("dZone");
+      const dChips = document.getElementById("dChips");
+      const dCheck = document.getElementById("dCheck");
+      const dFb = document.getElementById("dFb");
+      const dFinger = document.getElementById("dFinger");
+
+      // demo words: x/y = where they start, sx = where they land in the box
+      const DEMO_SLOT_Y = 11;
+      const DEMO_CHIPS = [
+        { t: "How", w: 46, bx: 60, by: 106, sx: 10 },
+        { t: "old", w: 42, bx: 14, by: 70, sx: 62 },
+        { t: "are", w: 44, bx: 134, by: 70, sx: 110 },
+        { t: "you", w: 46, bx: 74, by: 70, sx: 160 },
+        { t: "?", w: 28, bx: 120, by: 106, sx: 212 },
+      ];
+      DEMO_CHIPS.forEach((c) => {
+        c.el = document.createElement("div");
+        c.el.className = "d-chip";
+        c.el.textContent = c.t;
+        c.el.style.width = c.w + "px";
+        dChips.appendChild(c.el);
+      });
+
+      const fpos = (x, y) => `translate(${x - 14}px, ${y - 2}px)`;
+      const F_START = fpos(200, 130);
+      const F_CHECK = fpos(130, 158);
+      let demoToken = 0;
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      function showFb(text, bad) {
+        dFb.textContent = text;
+        dFb.classList.toggle("bad", !!bad);
+        dFb.classList.add("on");
+      }
+
+      function demoReset() {
+        DEMO_CHIPS.forEach((c) => {
+          c.el.style.transition = "none";
+          c.el.style.left = c.bx + "px";
+          c.el.style.top = c.by + "px";
+          c.el.classList.remove("pop");
+        });
+        dZone.classList.remove("ok", "has");
+        dCheck.classList.remove("press");
+        dFb.classList.remove("on");
+        dFinger.classList.remove("tap");
+        dFinger.style.transition = "none";
+        dFinger.style.opacity = 0;
+        dFinger.style.transform = F_START;
+        void dFinger.offsetWidth; // apply the reset before animating again
+        DEMO_CHIPS.forEach((c) => (c.el.style.transition = ""));
+        dFinger.style.transition = "";
+      }
+
+      async function tap() {
+        dFinger.classList.add("tap");
+        await sleep(200);
+        dFinger.classList.remove("tap");
+      }
+
+      function stopDemo() {
+        demoToken++;
+      }
+
+      async function runDemo() {
+        const token = ++demoToken;
+        const wait = async (ms) => {
+          await sleep(ms);
+          return token === demoToken;
+        };
+
+        while (token === demoToken) {
+          demoReset();
+          if (!(await wait(700))) return;
+          dFinger.style.opacity = 1;
+          if (!(await wait(400))) return;
+
+          // put the words in order: the 1st one is dragged, the rest are tapped
+          for (let i = 0; i < DEMO_CHIPS.length; i++) {
+            const c = DEMO_CHIPS[i];
+            dFinger.style.transform = fpos(c.bx + c.w / 2, c.by + 15);
+            if (!(await wait(800))) return;
+            if (i === 0) {
+              dFinger.classList.add("tap"); // press and hold ...
+              c.el.classList.add("pop");
+              await sleep(250);
+              c.el.style.left = c.sx + "px"; // ... drag it into the box
+              c.el.style.top = DEMO_SLOT_Y + "px";
+              dFinger.style.transform = fpos(c.sx + c.w / 2, DEMO_SLOT_Y + 15);
+              if (!(await wait(800))) return;
+              dFinger.classList.remove("tap");
+              c.el.classList.remove("pop");
+            } else {
+              await tap(); // ... or just tap it
+              c.el.style.left = c.sx + "px";
+              c.el.style.top = DEMO_SLOT_Y + "px";
+              if (!(await wait(700))) return;
+            }
+            dZone.classList.add("has");
+          }
+
+          // press Check
+          dFinger.style.transform = F_CHECK;
+          if (!(await wait(800))) return;
+          await tap();
+          dCheck.classList.add("press");
+          dZone.classList.add("ok");
+          showFb("✅ Correct! Well done!");
+          dFinger.style.opacity = 0;
+          await sleep(150);
+          dCheck.classList.remove("press");
+          if (!(await wait(2800))) return;
+        }
+      }
+
+      /* the timer stops while the how-to-play card is open */
+      let timerPausedAt = 0;
+      function pauseTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerPausedAt = Date.now();
+        }
+      }
+      function resumeTimer() {
+        if (!timerPausedAt) return;
+        startTime += Date.now() - timerPausedAt;
+        timerPausedAt = 0;
+        timerInterval = setInterval(() => {
+          timerPill.textContent = "⏱️ " + formatTime(Date.now() - startTime);
+        }, 1000);
+      }
+
+      let introSeen = false;
+      document.getElementById("introOkBtn").addEventListener("click", () => {
+        stopDemo();
+        introOverlay.classList.remove("show");
+        if (!introSeen) {
+          introSeen = true;
+          startGame(); // first time: start the game
+        } else {
+          resumeTimer(); // reopened with the ? button: carry on
+        }
+      });
+      document.getElementById("helpBtn").addEventListener("click", () => {
+        pauseTimer();
+        introOverlay.classList.add("show");
+        runDemo();
+      });
+      runDemo();
     </script>
   </body>
 </html>

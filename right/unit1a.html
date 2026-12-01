@@ -43,6 +43,7 @@
         --good-dark: #2f7d55;
         --bad: #e0483c;
         --bad-dark: #a8332a;
+        --ink: #0b3d3a;
       }
 
       .rotate-message {
@@ -453,12 +454,298 @@
           margin-top: 60px;
         }
       }
+
+      .overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(11, 61, 58, 0.72);
+        align-items: center;
+        justify-content: center;
+        z-index: 70;
+        padding: 20px;
+      }
+      .overlay.show {
+        display: flex;
+      }
+      .help-fab {
+        position: fixed;
+        top: max(20px, env(safe-area-inset-top, 20px));
+        right: clamp(10px, 4vw, 24px);
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        background: var(--sun);
+        color: var(--ink);
+        border: 3px solid var(--chip-border);
+        border-radius: 50%;
+        font-family: inherit;
+        font-weight: bold;
+        font-size: 1.3rem;
+        cursor: pointer;
+        box-shadow: 0 3px 0 #c9a21f;
+        transition: transform 0.1s ease;
+      }
+      .help-fab:active {
+        transform: translateY(2px);
+      }
+
+      /* ================= how to play (あそびかた) ================= */
+      .help-card {
+        background: var(--white);
+        border: 4px solid var(--sun);
+        border-radius: 24px;
+        box-shadow: 0 10px 0 rgba(0, 0, 0, 0.15);
+        width: 100%;
+        max-width: 400px;
+        max-height: calc(100dvh - 40px);
+        overflow-y: auto;
+        padding: clamp(14px, 4vw, 24px);
+        font-family:
+          "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN",
+          "BIZ UDPGothic", "Meiryo", sans-serif;
+        color: var(--ink);
+      }
+      .help-title {
+        font-family:
+          "Chalkboard SE", "Comic Sans MS", "Segoe Print",
+          "Hiragino Maru Gothic ProN", sans-serif;
+        text-align: center;
+        color: var(--coral);
+        -webkit-text-stroke: 1px var(--orange-dark);
+        font-size: clamp(24px, 7vw, 32px);
+        line-height: 1.2;
+      }
+      .help-sub {
+        text-align: center;
+        font-weight: bold;
+        font-size: clamp(11px, 3vw, 13px);
+        color: var(--orange-btn);
+        margin-bottom: 8px;
+      }
+      .demo {
+        position: relative;
+        width: 260px;
+        max-width: 100%;
+        margin: 0 auto 10px;
+      }
+      .d-fb {
+        position: absolute;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-family: "Chalkboard SE", "Comic Sans MS", sans-serif;
+        font-weight: bold;
+        font-size: 16px;
+        color: #1d7a2c;
+        opacity: 0;
+        transform: scale(0.8);
+        transition:
+          opacity 0.2s,
+          transform 0.2s;
+      }
+      .d-fb.bad {
+        color: #c2522f;
+      }
+      .d-fb.on {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .d-finger {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 5;
+        font-size: 30px;
+        line-height: 1;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(116px, 150px);
+        transition:
+          transform 0.6s ease,
+          opacity 0.3s;
+      }
+      .d-finger span {
+        display: block;
+        transition: transform 0.15s;
+      }
+      .d-finger.tap span {
+        transform: scale(0.82);
+      }
+      .steps {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(7px, 2vw, 10px);
+      }
+      .steps li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: clamp(15px, 4.4vw, 19px);
+        font-weight: bold;
+        line-height: 1.5;
+      }
+      .steps .num {
+        flex-shrink: 0;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--orange-dark);
+        color: var(--sun);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Chalkboard SE", "Comic Sans MS", sans-serif;
+        font-size: 17px;
+        border: 2px solid var(--sun);
+      }
+      .steps em {
+        font-style: normal;
+        color: var(--coral);
+      }
+      .tip {
+        margin: clamp(10px, 3vw, 14px) 0;
+        padding: 8px 12px;
+        background: #fff1c4;
+        border: 2px dashed var(--sun);
+        border-radius: 14px;
+        font-weight: bold;
+        font-size: clamp(13px, 3.7vw, 16px);
+        line-height: 1.5;
+        text-align: center;
+      }
+      .ok-btn {
+        background: var(--orange-dark);
+        color: var(--white);
+        border: none;
+        border-radius: 999px;
+        padding: 12px 32px;
+        font-family:
+          "Chalkboard SE", "Comic Sans MS", "Segoe Print", sans-serif;
+        font-weight: bold;
+        font-size: clamp(16px, 4vw, 20px);
+        cursor: pointer;
+        box-shadow: 0 4px 0 #7a3a10;
+      }
+      .ok-btn:active {
+        transform: translateY(3px);
+        box-shadow: none;
+      }
+      .start-btn {
+        display: block;
+        width: 100%;
+        font-size: clamp(18px, 5vw, 22px);
+        padding: 10px 12px;
+      }
+
+      /* demo: read the sentence, tap Right or Wrong */
+      .demo {
+        height: 190px;
+      }
+      .d-fb {
+        top: 122px;
+      }
+      .d-banner {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 260px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 10px;
+        text-align: center;
+        background: var(--chip-bg);
+        color: var(--chip-text);
+        border: 3px solid var(--chip-border);
+        border-radius: 14px;
+        font-weight: bold;
+        font-size: 16px;
+        line-height: 1.25;
+        transition:
+          background 0.2s,
+          color 0.2s,
+          border-color 0.2s,
+          opacity 0.25s;
+      }
+      .d-banner.ok {
+        background: #e9f9f0;
+        color: var(--good-dark);
+        border-color: var(--good);
+      }
+      .d-tf {
+        position: absolute;
+        top: 70px;
+        width: 124px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        color: var(--white);
+        font-weight: bold;
+        font-size: 17px;
+        transition:
+          transform 0.15s,
+          opacity 0.2s;
+      }
+      .d-tf.r {
+        left: 0;
+        background: var(--good);
+        box-shadow: 0 4px 0 var(--good-dark);
+      }
+      .d-tf.w {
+        left: 136px;
+        background: var(--bad);
+        box-shadow: 0 4px 0 var(--bad-dark);
+      }
+      .d-tf.sel {
+        outline: 3px solid var(--sun);
+        outline-offset: 2px;
+      }
+      .d-tf.dim {
+        opacity: 0.45;
+      }
+      .d-fix {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 148px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e9f9f0;
+        border: 3px solid var(--good);
+        border-radius: 13px;
+        color: var(--good-dark);
+        font-weight: bold;
+        font-size: 16px;
+        opacity: 0;
+        transition: opacity 0.25s;
+      }
+      .d-fix.on {
+        opacity: 1;
+      }
     </style>
   </head>
 
   <body>
     <img class="cloud" src="../images/d4.png" alt="" />
     <a class="back-btn" href="index.html">←</a>
+    <button
+      class="help-fab"
+      id="helpBtn"
+      type="button"
+      aria-label="あそびかた (How to play)"
+    >
+      ?
+    </button>
 
     <div class="rotate-message">
       <p>📱 Please rotate to portrait mode 📱</p>
@@ -509,6 +796,52 @@
             ↺ Play Again
           </button>
         </div>
+      </div>
+    </div>
+
+    <div class="overlay show" id="introOverlay">
+      <div class="help-card" lang="ja">
+        <h2 class="help-title">あそびかた 🏔️</h2>
+        <p class="help-sub">Right or Wrong?</p>
+
+        <div class="demo">
+          <div class="d-banner" id="dBanner" aria-hidden="true"></div>
+          <div class="d-tf r" id="dRight" aria-hidden="true">✓ Right</div>
+          <div class="d-tf w" id="dWrong" aria-hidden="true">✗ Wrong</div>
+          <div class="d-fb" id="dFb" aria-hidden="true"></div>
+          <div class="d-fix" id="dFix" aria-hidden="true"></div>
+          <div class="d-finger" id="dFinger" aria-hidden="true">
+            <span>👆</span>
+          </div>
+        </div>
+
+        <ol class="steps">
+          <li>
+            <b class="num">1</b>
+            <span>英語の 文を <em>読もう</em>。</span>
+          </li>
+          <li>
+            <b class="num">2</b>
+            <span
+              >正しかったら <em>Right</em>、まちがいが あったら
+              <em>Wrong</em> を タップ!</span
+            >
+          </li>
+          <li>
+            <b class="num">3</b>
+            <span
+              ><em>Wrong</em> の ときは 正しい 文が 出るよ。 <em>Next →</em> で
+              次へ!</span
+            >
+          </li>
+        </ol>
+
+        <p class="tip">
+          💡 全部で 16問! まちがえた 文は<br />
+          最後に また 見られるよ。
+        </p>
+
+        <button class="ok-btn start-btn" id="introOkBtn">はじめる! 🏔️</button>
       </div>
     </div>
 
@@ -859,7 +1192,121 @@
         beep(200, 0.25, "sawtooth", 0, 0.35);
       }
 
-      startGame();
+      /* ---- how-to-play: the first screen. The game starts after "はじめる!" ---- */
+      const introOverlay = document.getElementById("introOverlay");
+      const dBanner = document.getElementById("dBanner");
+      const dRight = document.getElementById("dRight");
+      const dWrong = document.getElementById("dWrong");
+      const dFb = document.getElementById("dFb");
+      const dFix = document.getElementById("dFix");
+      const dFinger = document.getElementById("dFinger");
+
+      // the demo uses the first Right and the first Wrong sentence in the bank
+      const demoRightQ =
+        SENTENCE_BANK.find((q) => q.answer) || SENTENCE_BANK[0];
+      const demoWrongQ =
+        SENTENCE_BANK.find((q) => !q.answer && q.fix) || SENTENCE_BANK[0];
+
+      const fpos = (x, y) => `translate(${x - 14}px, ${y - 2}px)`;
+      const F_START = fpos(130, 150);
+      const F_RIGHT = fpos(62, 91);
+      const F_WRONG = fpos(198, 91);
+      let demoToken = 0;
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      function showFb(text) {
+        dFb.textContent = text;
+        dFb.classList.add("on");
+      }
+
+      function demoSentence(q) {
+        dBanner.textContent = q.text;
+        dBanner.classList.remove("ok");
+        [dRight, dWrong].forEach((b) => b.classList.remove("sel", "dim"));
+        dFb.classList.remove("on");
+        dFix.classList.remove("on");
+      }
+
+      function demoReset() {
+        demoSentence(demoRightQ);
+        dBanner.style.opacity = 1;
+        dFinger.classList.remove("tap");
+        dFinger.style.transition = "none";
+        dFinger.style.opacity = 0;
+        dFinger.style.transform = F_START;
+        void dFinger.offsetWidth; // apply the reset before animating again
+        dFinger.style.transition = "";
+      }
+
+      async function tap() {
+        dFinger.classList.add("tap");
+        await sleep(200);
+        dFinger.classList.remove("tap");
+      }
+
+      function stopDemo() {
+        demoToken++;
+      }
+
+      async function runDemo() {
+        const token = ++demoToken;
+        const wait = async (ms) => {
+          await sleep(ms);
+          return token === demoToken;
+        };
+
+        while (token === demoToken) {
+          demoReset();
+          if (!(await wait(900))) return;
+
+          // 1. a correct sentence -> tap Right
+          dFinger.style.opacity = 1;
+          dFinger.style.transform = F_RIGHT;
+          if (!(await wait(900))) return;
+          await tap();
+          dRight.classList.add("sel");
+          dWrong.classList.add("dim");
+          dBanner.classList.add("ok");
+          showFb("✅ Correct! Well done!");
+          dFinger.style.opacity = 0;
+          if (!(await wait(1900))) return;
+
+          // 2. next sentence has a mistake -> tap Wrong, the fix is shown
+          dBanner.style.opacity = 0;
+          dFb.classList.remove("on");
+          if (!(await wait(300))) return;
+          demoSentence(demoWrongQ);
+          dBanner.style.opacity = 1;
+          if (!(await wait(900))) return;
+          dFinger.style.opacity = 1;
+          dFinger.style.transform = F_WRONG;
+          if (!(await wait(900))) return;
+          await tap();
+          dWrong.classList.add("sel");
+          dRight.classList.add("dim");
+          dBanner.classList.add("ok");
+          showFb("✅ Correct! Well done!");
+          dFix.textContent = "✏️ " + demoWrongQ.fix;
+          dFix.classList.add("on");
+          dFinger.style.opacity = 0;
+          if (!(await wait(3200))) return;
+        }
+      }
+
+      let introSeen = false;
+      document.getElementById("introOkBtn").addEventListener("click", () => {
+        stopDemo();
+        introOverlay.classList.remove("show");
+        if (!introSeen) {
+          introSeen = true;
+          startGame(); // first time: start the game
+        } // reopened with the ? button: just go back to the game
+      });
+      document.getElementById("helpBtn").addEventListener("click", () => {
+        introOverlay.classList.add("show");
+        runDemo();
+      });
+      runDemo();
     </script>
   </body>
 </html>

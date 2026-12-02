@@ -274,9 +274,8 @@ p.jp {
 .arena::before {
   content: "";
   position: absolute;
-  left: 0; right: 0; bottom: 45%;
-  height: 150px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 140' preserveAspectRatio='none'%3E%3Cpolygon points='0,140 0,80 50,40 90,75 140,25 200,85 250,45 310,90 360,35 400,70 400,140' fill='%23a9cbea'/%3E%3Cpolygon points='50,40 36,52 44,50 50,56 56,50 64,52' fill='%23fff'/%3E%3Cpolygon points='140,25 122,43 131,40 140,48 149,40 158,43' fill='%23fff'/%3E%3Cpolygon points='250,45 232,59 241,56 250,64 259,56 268,58' fill='%23fff'/%3E%3Cpolygon points='360,35 338,59 349,55 360,63 370,55 380,52' fill='%23fff'/%3E%3Cpolygon points='0,140 0,110 70,70 130,110 190,95 260,60 330,105 400,85 400,140' fill='%238db5de'/%3E%3Cpolygon points='70,70 50,81 60,79 70,86 80,79 90,83' fill='%23fff'/%3E%3Cpolygon points='260,60 225,77 242,74 260,84 278,74 295,82' fill='%23fff'/%3E%3C/svg%3E") bottom center / 100% 100% no-repeat;
+  inset: 0;
+  background: url("../images/monback.png") center center / cover no-repeat;
   z-index: 0;
 }
 /* gently falling snow (tile sizes are multiples of the move distance, so it loops smoothly) */

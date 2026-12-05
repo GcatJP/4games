@@ -8,6 +8,16 @@
     />
     <title>Unit 19. I read twice a week. | Adventure Island 4</title>
     <link rel="stylesheet" href="battle-blue.css" />
+    <style>
+      .jp-word {
+        font-family:
+          "Helvetica Neue", Helvetica, "Hiragino Sans",
+          "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+        font-weight: 700;
+        font-size: 2rem;
+        line-height: 1.3;
+      }
+    </style>
   </head>
   <body>
     <h1 class="page-title">Unit 19</h1>
@@ -21,14 +31,22 @@
 
       /* ---------------- "how many times" phrases (study cards + Round 1) ---------------- */
       const ITEMS = [
-        { label: "once a day", key: "once_day" },
-        { label: "once a week", key: "once_week" },
-        { label: "twice a week", key: "twice_week" },
-        { label: "three times a week", key: "three_times_week" },
-        { label: "once a month", key: "once_month" },
-        { label: "four times a month", key: "four_times_month" },
-        { label: "once a year", key: "once_year" },
-        { label: "six times a year", key: "six_times_year" },
+        { label: "once a day", jp: "1日に 1回", key: "once_day" },
+        { label: "once a week", jp: "1週間に 1回", key: "once_week" },
+        { label: "twice a week", jp: "1週間に 2回", key: "twice_week" },
+        {
+          label: "three times a week",
+          jp: "1週間に 3回",
+          key: "three_times_week",
+        },
+        { label: "once a month", jp: "1か月に 1回", key: "once_month" },
+        {
+          label: "four times a month",
+          jp: "1か月に 4回",
+          key: "four_times_month",
+        },
+        { label: "once a year", jp: "1年に 1回", key: "once_year" },
+        { label: "six times a year", jp: "1年に 6回", key: "six_times_year" },
       ];
       const ACTIVITIES = [
         "play video games",
@@ -43,7 +61,7 @@
       const nextItem = U.picker(ITEMS, (f) => f.label);
       const nextActivity = U.picker(ACTIVITIES);
       const capitalize = (w) => w.charAt(0).toUpperCase() + w.slice(1);
-
+      const jpWord = (f) => `<span class="jp-word">${f.jp}</span>`;
       /* ---------------- question types for rounds 2 and 3 ---------------- */
       // "Which sentence matches the picture?"  (I clean the bathroom once a week.)
       function makeSentence() {
@@ -55,7 +73,7 @@
           3,
         );
         return {
-          icon: U.img(freq.key),
+          icon: jpWord(freq),
           jp: "Which sentence matches the picture?",
           options: U.shuffle([freq, ...others]).map(say),
           answer: say(freq),

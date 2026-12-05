@@ -8,6 +8,16 @@
     />
     <title>Unit 16. What is the date today? | Adventure Island 4</title>
     <link rel="stylesheet" href="battle-blue.css" />
+    <style>
+      .jp-word {
+        font-family:
+          "Helvetica Neue", Helvetica, "Hiragino Sans",
+          "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+        font-weight: 700;
+        font-size: 2.4rem;
+        line-height: 1.2;
+      }
+    </style>
   </head>
   <body>
     <h1 class="page-title">Unit 16</h1>
@@ -22,22 +32,77 @@
       /* ---------------- time words (study cards + Round 1) ----------------
          tense: which of is / was / will be goes with the word */
       const ITEMS = [
-        { label: "yesterday", tense: "past", key: "time_yesterday" },
-        { label: "today", tense: "present", key: "time_today" },
-        { label: "tomorrow", tense: "future", key: "time_tomorrow" },
-        { label: "last week", tense: "past", key: "time_last_week" },
-        { label: "this week", tense: "present", key: "time_this_week" },
-        { label: "next week", tense: "future", key: "time_next_week" },
-        { label: "last month", tense: "past", key: "time_last_month" },
-        { label: "this month", tense: "present", key: "time_this_month" },
-        { label: "next month", tense: "future", key: "time_next_month" },
-        { label: "last year", tense: "past", key: "time_last_year" },
-        { label: "this year", tense: "present", key: "time_this_year" },
-        { label: "next year", tense: "future", key: "time_next_year" },
+        {
+          label: "yesterday",
+          jp: "きのう",
+          tense: "past",
+          key: "time_yesterday",
+        },
+        { label: "today", jp: "きょう", tense: "present", key: "time_today" },
+        {
+          label: "tomorrow",
+          jp: "あした",
+          tense: "future",
+          key: "time_tomorrow",
+        },
+        {
+          label: "last week",
+          jp: "先週",
+          tense: "past",
+          key: "time_last_week",
+        },
+        {
+          label: "this week",
+          jp: "今週",
+          tense: "present",
+          key: "time_this_week",
+        },
+        {
+          label: "next week",
+          jp: "来週",
+          tense: "future",
+          key: "time_next_week",
+        },
+        {
+          label: "last month",
+          jp: "先月",
+          tense: "past",
+          key: "time_last_month",
+        },
+        {
+          label: "this month",
+          jp: "今月",
+          tense: "present",
+          key: "time_this_month",
+        },
+        {
+          label: "next month",
+          jp: "来月",
+          tense: "future",
+          key: "time_next_month",
+        },
+        {
+          label: "last year",
+          jp: "去年",
+          tense: "past",
+          key: "time_last_year",
+        },
+        {
+          label: "this year",
+          jp: "今年",
+          tense: "present",
+          key: "time_this_year",
+        },
+        {
+          label: "next year",
+          jp: "来年",
+          tense: "future",
+          key: "time_next_year",
+        },
       ];
       const TENSES = ["past", "present", "future"];
       const nextItem = U.picker(ITEMS, (t) => t.label);
-
+      const jpWord = (t) => `<span class="jp-word">${t.jp}</span>`;
       function sentenceFor(tense, timeWord) {
         if (tense === "past") return `What was the date ${timeWord}?`;
         if (tense === "future") return `What will the date be ${timeWord}?`;
@@ -55,7 +120,7 @@
         );
         const other = U.pick(ITEMS.filter((x) => x.label !== t.label));
         return {
-          icon: U.img(t.key),
+          icon: jpWord(t),
           jp: "Which sentence matches the picture?",
           options: U.shuffle([
             answer,
@@ -74,7 +139,7 @@
           ? t
           : U.pick(ITEMS.filter((x) => x.label !== t.label));
         return {
-          icon: U.img(t.key),
+          icon: jpWord(t),
           jp: "Is this right?",
           en: sentenceFor(shown.tense, shown.label),
           enClass: "phrase-q",

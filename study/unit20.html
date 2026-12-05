@@ -19,6 +19,14 @@
         color: #777;
         margin-top: 3px;
       }
+      .jp-word {
+        font-family:
+          "Helvetica Neue", Helvetica, "Hiragino Sans",
+          "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+        font-weight: 700;
+        font-size: 2rem;
+        line-height: 1.3;
+      }
     </style>
   </head>
   <body>
@@ -31,7 +39,10 @@
     <script>
       const U = Battle.util;
       const rnd = (arr) => U.pick(arr);
-
+      const iconFor = (item) =>
+        item.jp
+          ? `<span class="jp-word">${item.jp}</span>`
+          : U.renderItem(item);
       /* ---------------- words from Units 11-19 ---------------- */
       const UNIT11_ITEMS = [
         {
@@ -182,18 +193,38 @@
         { en: "drink juice", base: "drink", rest: "juice", key: "drink" },
       ];
       const UNIT16_ITEMS = [
-        { en: "yesterday", tense: "past", key: "time_yesterday" },
-        { en: "today", tense: "present", key: "time_today" },
-        { en: "tomorrow", tense: "future", key: "time_tomorrow" },
-        { en: "last week", tense: "past", key: "time_last_week" },
-        { en: "this week", tense: "present", key: "time_this_week" },
-        { en: "next week", tense: "future", key: "time_next_week" },
-        { en: "last month", tense: "past", key: "time_last_month" },
-        { en: "this month", tense: "present", key: "time_this_month" },
-        { en: "next month", tense: "future", key: "time_next_month" },
-        { en: "last year", tense: "past", key: "time_last_year" },
-        { en: "this year", tense: "present", key: "time_this_year" },
-        { en: "next year", tense: "future", key: "time_next_year" },
+        { en: "yesterday", jp: "きのう", tense: "past", key: "time_yesterday" },
+        { en: "today", jp: "きょう", tense: "present", key: "time_today" },
+        { en: "tomorrow", jp: "あした", tense: "future", key: "time_tomorrow" },
+        { en: "last week", jp: "先週", tense: "past", key: "time_last_week" },
+        {
+          en: "this week",
+          jp: "今週",
+          tense: "present",
+          key: "time_this_week",
+        },
+        { en: "next week", jp: "来週", tense: "future", key: "time_next_week" },
+        { en: "last month", jp: "先月", tense: "past", key: "time_last_month" },
+        {
+          en: "this month",
+          jp: "今月",
+          tense: "present",
+          key: "time_this_month",
+        },
+        {
+          en: "next month",
+          jp: "来月",
+          tense: "future",
+          key: "time_next_month",
+        },
+        { en: "last year", jp: "去年", tense: "past", key: "time_last_year" },
+        {
+          en: "this year",
+          jp: "今年",
+          tense: "present",
+          key: "time_this_year",
+        },
+        { en: "next year", jp: "来年", tense: "future", key: "time_next_year" },
       ];
       const UNIT17_ITEMS = [
         {
@@ -208,7 +239,7 @@
           en: "listened to music",
           past: "listened to",
           rest: "music",
-          key: "listen_to",
+          key: "listen",
         },
         {
           en: "washed the dishes",
@@ -238,13 +269,13 @@
           en: "started my homework",
           past: "started",
           rest: "my homework",
-          key: "start",
+          emoji: "▶️",
         },
         {
           en: "finished my homework",
           past: "finished",
           rest: "my homework",
-          key: "finish",
+          emoji: "🏁",
         },
         {
           en: "visited my grandma",
@@ -276,26 +307,21 @@
       const UNIT18_ITEMS = [
         { en: "ate pizza", past: "ate", rest: "pizza", key: "eat" },
         { en: "drank juice", past: "drank", rest: "juice", key: "drink" },
-        { en: "read a book", past: "read", rest: "a book", key: "read_book" },
+        { en: "read a book", past: "read", rest: "a book", key: "read" },
         { en: "drew a picture", past: "drew", rest: "a picture", key: "draw" },
         {
           en: "went to the mountains",
           past: "went to",
           rest: "the mountains",
-          key: "go_to",
+          key: "goto",
         },
-        {
-          en: "did my homework",
-          past: "did",
-          rest: "my homework",
-          key: "do_homework",
-        },
+        { en: "did my homework", past: "did", rest: "my homework", key: "do" },
         { en: "ran", past: "ran", rest: "", key: "run" },
         { en: "sat", past: "sat", rest: "", key: "sit" },
         { en: "won the game", past: "won", rest: "the game", key: "win" },
         { en: "lost the game", past: "lost", rest: "the game", key: "lose" },
         { en: "met my friends", past: "met", rest: "my friends", key: "meet" },
-        { en: "rode a bike", past: "rode", rest: "a bike", key: "ride_bike" },
+        { en: "rode a bike", past: "rode", rest: "a bike", key: "ride" },
       ];
       const PAST_TIME_EXPR = [
         "yesterday",
@@ -306,14 +332,22 @@
         "2 days ago",
       ];
       const UNIT19_ITEMS = [
-        { en: "once a day", key: "once_day" },
-        { en: "once a week", key: "once_week" },
-        { en: "twice a week", key: "twice_week" },
-        { en: "three times a week", key: "three_times_week" },
-        { en: "once a month", key: "once_month" },
-        { en: "four times a month", key: "four_times_month" },
-        { en: "once a year", key: "once_year" },
-        { en: "six times a year", key: "six_times_year" },
+        { en: "once a day", jp: "1日に 1回", key: "once_day" },
+        { en: "once a week", jp: "1週間に 1回", key: "once_week" },
+        { en: "twice a week", jp: "1週間に 2回", key: "twice_week" },
+        {
+          en: "three times a week",
+          jp: "1週間に 3回",
+          key: "three_times_week",
+        },
+        { en: "once a month", jp: "1か月に 1回", key: "once_month" },
+        {
+          en: "four times a month",
+          jp: "1か月に 4回",
+          key: "four_times_month",
+        },
+        { en: "once a year", jp: "1年に 1回", key: "once_year" },
+        { en: "six times a year", jp: "1年に 6回", key: "six_times_year" },
       ];
       const UNIT19_ACTIVITIES = [
         "play video games",
@@ -432,7 +466,7 @@
           3,
         );
         return {
-          icon: U.renderItem(item),
+          icon: iconFor(item),
           en: "Choose the word.",
           options: U.shuffle([item, ...others]).map((x) => x.en),
           answer: item.en,
@@ -448,7 +482,7 @@
           3,
         );
         return {
-          icon: U.renderItem(item),
+          icon: iconFor(item),
           jp: "Which sentence matches the picture?",
           options: U.shuffle([item, ...others]).map((x) => p.sentence(x, ctx)),
           answer: p.sentence(item, ctx),

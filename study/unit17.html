@@ -23,22 +23,22 @@
          en = base form, past = past form, rest = the object that finishes the sentence.
          This unit has no picture files, so each verb has an emoji. */
       const ITEMS = [
-        { en: "watch", past: "watched", rest: "a movie", emoji: "📺" },
-        { en: "play", past: "played", rest: "soccer", emoji: "⚽" },
-        { en: "cook", past: "cooked", rest: "pasta", emoji: "🍳" },
-        { en: "listen to", past: "listened to", rest: "music", emoji: "🎧" },
-        { en: "wash", past: "washed", rest: "the dishes", emoji: "🧽" },
-        { en: "call", past: "called", rest: "my friends", emoji: "📞" },
-        { en: "clean", past: "cleaned", rest: "my room", emoji: "🧹" },
-        { en: "study", past: "studied", rest: "English", emoji: "📚" },
+        { en: "watch", past: "watched", rest: "a movie", key: "watch" },
+        { en: "play", past: "played", rest: "soccer", key: "play" },
+        { en: "cook", past: "cooked", rest: "pasta", key: "cook" },
+        { en: "listen to", past: "listened to", rest: "music", key: "listen" },
+        { en: "wash", past: "washed", rest: "the dishes", key: "wash" },
+        { en: "call", past: "called", rest: "my friends", key: "call" },
+        { en: "clean", past: "cleaned", rest: "my room", key: "clean" },
+        { en: "study", past: "studied", rest: "English", key: "study" },
         { en: "start", past: "started", rest: "my homework", emoji: "▶️" },
         { en: "finish", past: "finished", rest: "my homework", emoji: "🏁" },
-        { en: "visit", past: "visited", rest: "my grandma", emoji: "🏠" },
-        { en: "message", past: "messaged", rest: "my friends", emoji: "💬" },
-        { en: "open", past: "opened", rest: "the door", emoji: "🔓" },
-        { en: "close", past: "closed", rest: "the window", emoji: "🔒" },
-        { en: "stay", past: "stayed", rest: "at home", emoji: "🏡" },
-        { en: "relax", past: "relaxed", rest: "", emoji: "😌" },
+        { en: "visit", past: "visited", rest: "my grandma", key: "visit" },
+        { en: "message", past: "messaged", rest: "my friends", key: "message" },
+        { en: "open", past: "opened", rest: "the door", key: "open" },
+        { en: "close", past: "closed", rest: "the window", key: "close" },
+        { en: "stay", past: "stayed", rest: "at home", key: "stay" },
+        { en: "relax", past: "relaxed", rest: "", key: "relax" },
       ];
       const nextItem = U.picker(ITEMS, (x) => x.en);
       const TIMES = ["yesterday", "last night", "three days ago"];
@@ -110,7 +110,9 @@
           introHtml:
             '<p class="jp">Today we learn how to talk about the past. Most verbs end with <span class="en">ed</span> in the past.</p>',
           cards: ITEMS.map((i) => ({
+            key: i.key,
             emoji: i.emoji,
+
             label: `${i.en} → ${i.past}`,
             say: `${i.en}. ${i.past}.`,
           })),

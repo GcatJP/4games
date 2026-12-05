@@ -23,18 +23,18 @@
          en = base form, past = past form, rest = the object that finishes the sentence.
          This unit has no picture files, so each verb has an emoji. */
       const ITEMS = [
-        { en: "eat", past: "ate", rest: "pizza", emoji: "🍕" },
-        { en: "drink", past: "drank", rest: "juice", emoji: "🥤" },
-        { en: "read", past: "read", rest: "a book", emoji: "📖" },
-        { en: "draw", past: "drew", rest: "a picture", emoji: "🎨" },
-        { en: "go to", past: "went to", rest: "the mountains", emoji: "🚶" },
-        { en: "do", past: "did", rest: "my homework", emoji: "📝" },
-        { en: "run", past: "ran", rest: "", emoji: "🏃" },
-        { en: "sit", past: "sat", rest: "", emoji: "🪑" },
-        { en: "win", past: "won", rest: "the game", emoji: "🏆" },
-        { en: "lose", past: "lost", rest: "the game", emoji: "😢" },
-        { en: "meet", past: "met", rest: "my friends", emoji: "🤝" },
-        { en: "ride", past: "rode", rest: "a bike", emoji: "🚲" },
+        { en: "eat", past: "ate", rest: "pizza", key: "eat" },
+        { en: "drink", past: "drank", rest: "juice", key: "drink" },
+        { en: "read", past: "read", rest: "a book", key: "read" },
+        { en: "draw", past: "drew", rest: "a picture", key: "draw" },
+        { en: "go to", past: "went to", rest: "the mountains", key: "goto" },
+        { en: "do", past: "did", rest: "my homework", key: "do" },
+        { en: "run", past: "ran", rest: "", key: "run" },
+        { en: "sit", past: "sat", rest: "", key: "sit" },
+        { en: "win", past: "won", rest: "the game", key: "win" },
+        { en: "lose", past: "lost", rest: "the game", key: "lose" },
+        { en: "meet", past: "met", rest: "my friends", key: "meet" },
+        { en: "ride", past: "rode", rest: "a bike", key: "ride" },
       ];
       const nextItem = U.picker(ITEMS, (x) => x.en);
       const TIMES = ["last week", "yesterday", "last weekend"];
@@ -106,6 +106,7 @@
           introHtml:
             '<p class="jp">Today we learn special past-tense verbs. They do not end with <span class="en">ed</span>, so remember each one!</p>',
           cards: ITEMS.map((i) => ({
+            key: i.key,
             emoji: i.emoji,
             label: `${i.en} → ${i.past}`,
             say: `${i.en}. ${i.past}.`,

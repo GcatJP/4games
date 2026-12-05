@@ -33,6 +33,12 @@
           "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
         font-weight: 700;
       }
+      .text-tile {
+        font-size: 1.6rem;
+      }
+      .opt-btn .text-tile {
+        font-size: 1.2rem;
+      }
     </style>
   </head>
   <body>
@@ -52,45 +58,35 @@
       /* ---------------- words from Units 11-19 ---------------- */
       const UNIT11_ITEMS = [
         {
-          en: "put on my coat",
+          en: "put on my boots",
           base: "put",
-          rest: "on my coat",
-          key: "put_on",
+          rest: "on my boots",
+          key: "put-on",
         },
-        {
-          en: "use a tablet",
-          base: "use",
-          rest: "a tablet",
-          key: "use_tablet",
-        },
+        { en: "use a tablet", base: "use", rest: "a tablet", key: "use" },
         {
           en: "take off my boots",
           base: "take",
           rest: "off my boots",
-          key: "take_off",
+          key: "take-off",
         },
         {
           en: "turn off the light",
           base: "turn",
           rest: "off the light",
-          key: "turn_off",
+          key: "turn",
         },
         { en: "sleep", base: "sleep", rest: "", key: "sleep" },
-        { en: "read a book", base: "read", rest: "a book", key: "read_book" },
+        { en: "read a book", base: "read", rest: "a book", key: "read" },
       ];
       const UNIT12_ITEMS = [
-        { en: "watching TV", ing: "watching", rest: "TV", key: "watch_tv" },
-        {
-          en: "reading a book",
-          ing: "reading",
-          rest: "a book",
-          key: "read_book",
-        },
+        { en: "watching TV", ing: "watching", rest: "TV", key: "TV" },
+        { en: "reading a book", ing: "reading", rest: "a book", key: "read" },
         {
           en: "doing homework",
           ing: "doing",
           rest: "homework",
-          key: "do_homework",
+          key: "homework",
         },
         { en: "eating a steak", ing: "eating", rest: "a steak", key: "eat" },
         { en: "drinking juice", ing: "drinking", rest: "juice", key: "drink" },
@@ -99,7 +95,7 @@
           en: "going to school",
           ing: "going",
           rest: "to school",
-          key: "go_to_school",
+          key: "gotoschool",
         },
         {
           en: "drawing a picture",
@@ -111,20 +107,20 @@
           en: "playing a board game",
           ing: "playing",
           rest: "a board game",
-          key: "play_game",
+          key: "play",
         },
         {
           en: "borrowing a pencil",
           ing: "borrowing",
           rest: "a pencil",
-          key: "borrow_pencil",
+          key: "borrow12",
         },
       ];
       const UNIT13_ITEMS = [
-        { en: "always", key: "freq_always" },
-        { en: "usually", key: "freq_usually" },
-        { en: "sometimes", key: "freq_sometimes" },
-        { en: "never", key: "freq_never" },
+        { en: "always", key: "always" },
+        { en: "usually", key: "usually" },
+        { en: "sometimes", key: "sometimes" },
+        { en: "never", key: "never" },
       ];
       const UNIT13_ACTIVITIES = [
         "cook",
@@ -145,7 +141,7 @@
           en: "speak to my friends",
           base: "speak to",
           rest: "my friends",
-          key: "speak_to",
+          key: "speak-to",
         },
         { en: "borrow a sled", base: "borrow", rest: "a sled", key: "borrow" },
         {
@@ -166,15 +162,15 @@
           en: "speak to my friends",
           base: "speak to",
           rest: "my friends",
-          key: "speak_to",
+          key: "talkto",
         },
         {
           en: "listen to music",
           base: "listen to",
           rest: "music",
-          key: "listen_to",
+          key: "listen",
         },
-        { en: "do homework", base: "do", rest: "homework", key: "do_homework" },
+        { en: "do homework", base: "do", rest: "homework", key: "homework" },
         { en: "clean my room", base: "clean", rest: "my room", key: "clean" },
         { en: "make dinner", base: "make", rest: "dinner", key: "make" },
         { en: "study English", base: "study", rest: "English", key: "study" },
@@ -182,13 +178,13 @@
           en: "go to the mountains",
           base: "go to",
           rest: "the mountains",
-          key: "go_to",
+          key: "goto",
         },
         {
           en: "look at the stars",
           base: "look at",
           rest: "the stars",
-          key: "look_at",
+          key: "lookat",
         },
         {
           en: "close the window",
@@ -203,58 +199,49 @@
           en: "yesterday",
           text: "きのう",
           tense: "past",
-          key: "time_yesterday",
         },
-        { en: "today", text: "きょう", tense: "present", key: "time_today" },
+        { en: "today", text: "きょう", tense: "present" },
         {
           en: "tomorrow",
           text: "あした",
           tense: "future",
-          key: "time_tomorrow",
         },
-        { en: "last week", text: "先週", tense: "past", key: "time_last_week" },
+        { en: "last week", text: "先週", tense: "past" },
         {
           en: "this week",
           text: "今週",
           tense: "present",
-          key: "time_this_week",
         },
         {
           en: "next week",
           text: "来週",
           tense: "future",
-          key: "time_next_week",
         },
         {
           en: "last month",
           text: "先月",
           tense: "past",
-          key: "time_last_month",
         },
         {
           en: "this month",
           text: "今月",
           tense: "present",
-          key: "time_this_month",
         },
         {
           en: "next month",
           text: "来月",
           tense: "future",
-          key: "time_next_month",
         },
-        { en: "last year", text: "去年", tense: "past", key: "time_last_year" },
+        { en: "last year", text: "去年", tense: "past" },
         {
           en: "this year",
           text: "今年",
           tense: "present",
-          key: "time_this_year",
         },
         {
           en: "next year",
           text: "来年",
           tense: "future",
-          key: "time_next_year",
         },
       ];
       const UNIT17_ITEMS = [
@@ -262,9 +249,9 @@
           en: "watched a movie",
           past: "watched",
           rest: "a movie",
-          key: "watch",
+          key: "watch17",
         },
-        { en: "played soccer", past: "played", rest: "soccer", key: "play" },
+        { en: "played soccer", past: "played", rest: "soccer", key: "play17" },
         { en: "cooked pasta", past: "cooked", rest: "pasta", key: "cook" },
         {
           en: "listened to music",
@@ -330,7 +317,7 @@
           en: "closed the window",
           past: "closed",
           rest: "the window",
-          key: "close",
+          key: "closed",
         },
         { en: "stayed at home", past: "stayed", rest: "at home", key: "stay" },
         { en: "relaxed", past: "relaxed", rest: "", key: "relax" },
@@ -363,22 +350,20 @@
         "2 days ago",
       ];
       const UNIT19_ITEMS = [
-        { en: "once a day", text: "1日に 1回", key: "once_day" },
-        { en: "once a week", text: "1週間に 1回", key: "once_week" },
-        { en: "twice a week", text: "1週間に 2回", key: "twice_week" },
+        { en: "once a day", text: "1日に 1回" },
+        { en: "once a week", text: "1週間に 1回" },
+        { en: "twice a week", text: "1週間に 2回" },
         {
           en: "three times a week",
           text: "1週間に 3回",
-          key: "three_times_week",
         },
-        { en: "once a month", text: "1か月に 1回", key: "once_month" },
+        { en: "once a month", text: "1か月に 1回" },
         {
           en: "four times a month",
           text: "1か月に 4回",
-          key: "four_times_month",
         },
-        { en: "once a year", text: "1年に 1回", key: "once_year" },
-        { en: "six times a year", text: "1年に 6回", key: "six_times_year" },
+        { en: "once a year", text: "1年に 1回" },
+        { en: "six times a year", text: "1年に 6回" },
       ];
       const UNIT19_ACTIVITIES = [
         "play video games",
@@ -405,7 +390,9 @@
         { pronoun: "She", aux: "'s", neg: "isn't" },
         { pronoun: "They", aux: "'re", neg: "aren't" },
       ];
-
+      const POSS = { I: "my", He: "his", She: "her", They: "their" };
+      const myTo = (text, pronoun) =>
+        text.replace(/\bmy\b/g, POSS[pronoun] || "my");
       /* ---------------- one sentence pattern per unit ----------------
          Each pattern has its own word bank, so wrong answers always make sense.
          makeCtx() picks the "extra" part of the sentence (I / He, a time word, ...)
@@ -418,7 +405,7 @@
           sentence: (item, ctx) => {
             const verb = ctx === "He" ? item.base + "s" : item.base;
             const parts = [ctx, verb];
-            if (item.rest) parts.push(item.rest);
+            if (item.rest) parts.push(myTo(item.rest, ctx));
             return parts.join(" ") + ".";
           },
         },
@@ -440,7 +427,7 @@
           items: UNIT14_ITEMS,
           makeCtx: () => rnd(SUBJECTS),
           sentence: (item, ctx) =>
-            `${ctx.pronoun}${ctx.aux} going to ${item.base} ${item.rest}.`,
+            `${ctx.pronoun}${ctx.aux} going to ${item.base} ${myTo(item.rest, ctx.pronoun)}.`,
         },
         {
           // Unit 15: I'm not going to study.
@@ -448,7 +435,7 @@
           makeCtx: () => rnd(SUBJECTS),
           sentence: (item, ctx) => {
             const neg = ctx.pronoun === "I" ? "'m not" : ` ${ctx.neg}`;
-            return `${ctx.pronoun}${neg} going to ${item.base} ${item.rest}.`;
+            return `${ctx.pronoun}${neg} going to ${item.base} ${myTo(item.rest, ctx.pronoun)}.`;
           },
         },
         {
@@ -576,7 +563,15 @@
           "once / twice / three times の あとに a day / a week / a month を つづけて、ぶんの さいごに おくよ。",
         ),
       ];
-
+      [
+        ...new Set(
+          PATTERNS.flatMap((p) => p.items.map((i) => i.key).filter(Boolean)),
+        ),
+      ].forEach((k) => {
+        const im = new Image();
+        im.onerror = () => console.warn("MISSING: ../images/" + k + ".png");
+        im.src = "../images/" + k + ".png";
+      });
       /* ---------------- start the unit ---------------- */
       Battle.start({
         reviewLang: "en",

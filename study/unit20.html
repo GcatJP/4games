@@ -27,6 +27,12 @@
         font-size: 2rem;
         line-height: 1.3;
       }
+      .text-tile {
+        font-family:
+          "Helvetica Neue", Helvetica, "Hiragino Sans",
+          "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+        font-weight: 700;
+      }
     </style>
   </head>
   <body>
@@ -193,38 +199,63 @@
         { en: "drink juice", base: "drink", rest: "juice", key: "drink" },
       ];
       const UNIT16_ITEMS = [
-        { en: "yesterday", jp: "きのう", tense: "past", key: "time_yesterday" },
-        { en: "today", jp: "きょう", tense: "present", key: "time_today" },
-        { en: "tomorrow", jp: "あした", tense: "future", key: "time_tomorrow" },
-        { en: "last week", jp: "先週", tense: "past", key: "time_last_week" },
+        {
+          en: "yesterday",
+          text: "きのう",
+          tense: "past",
+          key: "time_yesterday",
+        },
+        { en: "today", text: "きょう", tense: "present", key: "time_today" },
+        {
+          en: "tomorrow",
+          text: "あした",
+          tense: "future",
+          key: "time_tomorrow",
+        },
+        { en: "last week", text: "先週", tense: "past", key: "time_last_week" },
         {
           en: "this week",
-          jp: "今週",
+          text: "今週",
           tense: "present",
           key: "time_this_week",
         },
-        { en: "next week", jp: "来週", tense: "future", key: "time_next_week" },
-        { en: "last month", jp: "先月", tense: "past", key: "time_last_month" },
+        {
+          en: "next week",
+          text: "来週",
+          tense: "future",
+          key: "time_next_week",
+        },
+        {
+          en: "last month",
+          text: "先月",
+          tense: "past",
+          key: "time_last_month",
+        },
         {
           en: "this month",
-          jp: "今月",
+          text: "今月",
           tense: "present",
           key: "time_this_month",
         },
         {
           en: "next month",
-          jp: "来月",
+          text: "来月",
           tense: "future",
           key: "time_next_month",
         },
-        { en: "last year", jp: "去年", tense: "past", key: "time_last_year" },
+        { en: "last year", text: "去年", tense: "past", key: "time_last_year" },
         {
           en: "this year",
-          jp: "今年",
+          text: "今年",
           tense: "present",
           key: "time_this_year",
         },
-        { en: "next year", jp: "来年", tense: "future", key: "time_next_year" },
+        {
+          en: "next year",
+          text: "来年",
+          tense: "future",
+          key: "time_next_year",
+        },
       ];
       const UNIT17_ITEMS = [
         {
@@ -332,22 +363,22 @@
         "2 days ago",
       ];
       const UNIT19_ITEMS = [
-        { en: "once a day", jp: "1日に 1回", key: "once_day" },
-        { en: "once a week", jp: "1週間に 1回", key: "once_week" },
-        { en: "twice a week", jp: "1週間に 2回", key: "twice_week" },
+        { en: "once a day", text: "1日に 1回", key: "once_day" },
+        { en: "once a week", text: "1週間に 1回", key: "once_week" },
+        { en: "twice a week", text: "1週間に 2回", key: "twice_week" },
         {
           en: "three times a week",
-          jp: "1週間に 3回",
+          text: "1週間に 3回",
           key: "three_times_week",
         },
-        { en: "once a month", jp: "1か月に 1回", key: "once_month" },
+        { en: "once a month", text: "1か月に 1回", key: "once_month" },
         {
           en: "four times a month",
-          jp: "1か月に 4回",
+          text: "1か月に 4回",
           key: "four_times_month",
         },
-        { en: "once a year", jp: "1年に 1回", key: "once_year" },
-        { en: "six times a year", jp: "1年に 6回", key: "six_times_year" },
+        { en: "once a year", text: "1年に 1回", key: "once_year" },
+        { en: "six times a year", text: "1年に 6回", key: "six_times_year" },
       ];
       const UNIT19_ACTIVITIES = [
         "play video games",

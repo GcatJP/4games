@@ -17,6 +17,12 @@
         font-size: 2rem;
         line-height: 1.3;
       }
+      .text-tile {
+        font-family:
+          "Helvetica Neue", Helvetica, "Hiragino Sans",
+          "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+        font-weight: 700;
+      }
     </style>
   </head>
   <body>
@@ -90,7 +96,7 @@
           : U.pick(ITEMS.filter((f) => f.label !== freq.label));
         const you = act.replace(/\bmy\b/g, "your"); // "call my friends" -> "call your friends"
         return {
-          icon: U.img(freq.key),
+          icon: jpWord(freq),
           jp: "Is this right?",
           en: `How often do you ${you}? — "${capitalize(shown.label)}."`,
           enSpeak: `How often do you ${you}? ${capitalize(shown.label)}.`,
@@ -128,7 +134,7 @@
           heading: "I read twice a week.",
           introHtml:
             '<p class="jp">Today we learn how to say how many times we do something, like <span class="en">once a week</span> or <span class="en">twice a week</span>.</p>',
-          cards: ITEMS.map((i) => ({ key: i.key, label: i.label })),
+          cards: ITEMS.map((i) => ({ text: i.jp, label: i.label })),
           pattern: {
             introHtml:
               '"かいすう + a + day / week / month / year" の じゅんばんで つかうよ。',
@@ -171,7 +177,7 @@
         },
         patterns: [
           {
-            items: ITEMS.map((i) => ({ key: i.key, label: i.label })),
+            items: ITEMS.map((i) => ({ text: i.jp, label: i.label })),
             prompt: "Choose the word.",
           },
         ],

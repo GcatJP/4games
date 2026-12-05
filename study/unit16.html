@@ -17,6 +17,12 @@
         font-size: 2.4rem;
         line-height: 1.2;
       }
+      .text-tile {
+        font-family:
+          "Helvetica Neue", Helvetica, "Hiragino Sans",
+          "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+        font-weight: 700;
+      }
     </style>
   </head>
   <body>
@@ -176,7 +182,7 @@
           heading: "What is the date today?",
           introHtml:
             '<p class="jp">Today we learn time words like <span class="en">yesterday</span>, <span class="en">today</span> and <span class="en">tomorrow</span>, and when to use <span class="en">is / was / will be</span>.</p>',
-          cards: ITEMS.map((i) => ({ key: i.key, label: i.label })),
+          cards: ITEMS.map((i) => ({ text: i.jp, label: i.label })),
           pattern: {
             introHtml: 'いつの ことかで "is / was / will be" が かわるよ。',
             lines: [
@@ -218,7 +224,7 @@
         },
         patterns: [
           {
-            items: ITEMS.map((i) => ({ key: i.key, label: i.label })),
+            items: ITEMS.map((i) => ({ text: i.jp, label: i.label })),
             prompt: "Choose the word.",
           },
         ],

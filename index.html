@@ -175,20 +175,23 @@
 
         .grid {
           display: grid;
-          grid-template-columns: repeat(2, 1fr); /* old */
-          grid-template-columns: repeat(3, 1fr); /* new */
-          grid-template-rows: 1fr;
+          grid-template-columns: repeat(2, 1fr); /* CHANGED: 2 columns */
+          grid-template-rows: repeat(2, 1fr); /* CHANGED: 2 rows */
           gap: clamp(10px, 3vw, 30px);
           width: min(90vw, 1000px);
         }
 
         .btn {
-          font-size: clamp(1rem, 5vw, 3.6rem);
-          height: clamp(90px, 45vh, 240px);
-          flex-direction: column;
+          font-size: clamp(1rem, 4vw, 3rem); /* CHANGED: slightly smaller */
+          height: clamp(
+            70px,
+            26vh,
+            160px
+          ); /* CHANGED: two rows need less height */
+          flex-direction: row; /* CHANGED: text beside icon to save height */
           justify-content: center;
-          gap: 0.2em;
-          padding: 0.4em 0.6em;
+          gap: 0.4em;
+          padding: 0.2em 0.6em;
         }
       }
 
@@ -273,14 +276,14 @@
         }
 
         .grid {
-          gap: 28px !important;
+          gap: 18px !important; /* CHANGED: was 28px */
           width: 100% !important;
           margin-top: -5vh !important;
         }
 
         .btn {
-          height: clamp(90px, 34vw, 200px) !important;
-          font-size: clamp(1.1rem, 11vw, 3.4rem) !important;
+          height: clamp(80px, 24vw, 200px) !important; /* CHANGED: was 34vw */
+          font-size: clamp(1.1rem, 10vw, 3.4rem) !important;
         }
       }
       /* FOOTER CREDIT */
@@ -324,6 +327,15 @@
         >
           <span class="btn-text">Study</span>
           <img class="btn-icon" src="images/v4.png" alt="" />
+        </a>
+        <!-- NEW BUTTON -->
+        <a
+          class="btn"
+          href="./quiz/index.html"
+          style="background-color: #28756d"
+        >
+          <span class="btn-text">Quiz</span>
+          <img class="btn-icon" src="./images/quiz.png" alt="" />
         </a>
         <a
           class="btn btn-bg"

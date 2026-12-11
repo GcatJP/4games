@@ -1,0 +1,1220 @@
+/* ============================================================
+   quiz.css  -  shared snowy-mountain styles for the Adventure Island 4
+   end-of-class quizzes (every unitNN.html uses this one file)
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --font-chalk: "Chalkboard SE", "Comic Sans MS", "Segoe Print", sans-serif;
+  --font-jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  --sky: #30b0c7;
+  --btn: #28756d;
+  --btn-press: #226a63;
+  --edge: #0b2f36;
+  --edge-shadow: rgba(0, 0, 0, 0.45);
+  --panel: #f2fcfe;
+  --ink: #12363d;
+  --correct: #2fb344;
+  --wrong: #e6483a;
+
+  /* icicles hanging along the top */
+  --icicles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M0 0H120V10L112 10 107 44 102 10 90 10 84 30 78 10 66 10 61 52 55 10 42 10 36 36 30 10 18 10 13 28 8 10 0 10Z' fill='%23ffffff' fill-opacity='.95'/%3E%3Cpath d='M0 0H120V8H0Z' fill='%23dff6fb'/%3E%3C/svg%3E");
+
+  /* snow drips on top of each button */
+  --snowcap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='16'%3E%3Cpath d='M0 0H44V7Q39 14 33 7Q28 16 22 8Q16 14 11 7Q5 14 0 7Z' fill='%23ffffff'/%3E%3C/svg%3E");
+
+  /* snowy mountain ranges along the bottom */
+  --mountains: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 220' preserveAspectRatio='none'%3E%3Cpath d='M0 220V120L90 40 140 90 220 20 310 110 380 60 470 130 560 30 650 100 720 70 800 120V220Z' fill='%23267f94'/%3E%3Cpath d='M90 40L62 74 80 68 100 82 112 62Z M220 20L190 58 210 52 228 68 246 50Z M560 30L528 70 548 64 566 80 586 60Z' fill='%23ffffff' fill-opacity='.9'/%3E%3Cpath d='M0 220V170L70 120 130 160 210 90 290 165 360 130 450 180 540 110 620 170 700 125 800 175V220Z' fill='%231f6475'/%3E%3Cpath d='M210 90L186 122 204 118 218 130 234 114Z M540 110L516 142 534 138 548 150 564 134Z M70 120L52 142 66 140 78 150 90 138Z' fill='%23ffffff' fill-opacity='.85'/%3E%3C/svg%3E");
+
+  /* two layers of falling snow (big slow dots + small fast dots) */
+  --flakes-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cg fill='%23ffffff' stroke='%2378c8e6' stroke-width='.8'%3E%3Ccircle cx='30' cy='40' r='3.4'/%3E%3Ccircle cx='120' cy='110' r='2.4'/%3E%3Ccircle cx='210' cy='60' r='3.6'/%3E%3Ccircle cx='270' cy='180' r='2.6'/%3E%3Ccircle cx='80' cy='220' r='3.2'/%3E%3Ccircle cx='180' cy='260' r='2.2'/%3E%3Ccircle cx='245' cy='15' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  --flakes-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg fill='%23ffffff' stroke='%2378c8e6' stroke-width='.6'%3E%3Ccircle cx='20' cy='150' r='2'/%3E%3Ccircle cx='70' cy='30' r='1.8'/%3E%3Ccircle cx='120' cy='90' r='2.2'/%3E%3Ccircle cx='170' cy='170' r='1.6'/%3E%3Ccircle cx='160' cy='20' r='2'/%3E%3Ccircle cx='100' cy='185' r='1.8'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-jp);
+  color: var(--ink);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 78px 12px 50px;
+  background-color: var(--sky);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* icicles along the top of the screen */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: var(--icicles) repeat-x left top / 120px 60px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* snowy mountains along the bottom, behind the panel */
+body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 110px;
+  background: var(--mountains) no-repeat center bottom / 100% 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* falling snow */
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    var(--flakes-a) repeat 0 0 / 300px 300px,
+    var(--flakes-b) repeat 0 0 / 200px 200px;
+  animation: snowfall 14s linear infinite;
+  pointer-events: none;
+  z-index: 4;
+}
+@keyframes snowfall {
+  to { background-position: 0 300px, 0 400px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html::before { animation: none; }
+}
+
+/* ---------- page title ---------- */
+h1.page-title {
+  position: relative;
+  z-index: 3;
+  font-family: var(--font-chalk);
+  font-size: clamp(1.15rem, 5vw, 1.8rem);
+  color: orange;
+  -webkit-text-stroke: 3px yellow;
+  paint-order: stroke fill;
+  letter-spacing: 0.03em;
+  text-shadow: 0 4px 0 rgba(0, 60, 80, 0.35);
+  padding: 6px 28px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+/* ---------- snow-capped buttons ---------- */
+.wood,
+.back-btn {
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-chalk);
+  font-weight: 700;
+  color: yellow;
+  -webkit-text-stroke: 3px darkorange;
+  paint-order: stroke fill;
+  background: var(--btn);
+  border: 2px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 5px 0 var(--edge-shadow), inset 0 -6px 0 rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  padding: 10px 18px;
+  font-size: clamp(1rem, 4.5vw, 1.25rem);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease, filter 0.2s ease, opacity 0.2s ease;
+}
+.wood::before,
+.back-btn::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: var(--snowcap) repeat-x left top / 36px 13px;
+  pointer-events: none;
+}
+.wood:active,
+.back-btn:active {
+  transform: translateY(4px);
+  background: var(--btn-press);
+  box-shadow: 0 1px 0 var(--edge-shadow), inset 0 -6px 0 rgba(0, 0, 0, 0.12);
+}
+.wood.big {
+  font-size: clamp(1.3rem, 6vw, 1.8rem);
+  padding: 12px 36px;
+  animation: pulse 1.1s ease-in-out infinite;
+}
+.wood.good {
+  background: #2fa84a;
+  border-color: #0b3d1a;
+  box-shadow: 0 5px 0 #0b3d1a;
+}
+.wood.gray {
+  filter: grayscale(1) brightness(0.8);
+  opacity: 0.5;
+  pointer-events: none;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+.back-btn {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 10;
+  font-size: 0.95rem;
+  padding: 6px 14px;
+  text-decoration: none;
+  -webkit-text-stroke: 2px darkorange;
+}
+
+/* ---------- main panel ---------- */
+#app {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 680px;
+  background: var(--panel);
+  border-radius: 22px;
+  box-shadow: 0 0 0 4px var(--btn), 0 0 0 8px var(--edge), 0 12px 24px rgba(0, 0, 0, 0.3);
+  padding: 14px 12px 22px;
+  overflow: hidden;
+}
+#app.shake {
+  animation: shake 0.45s ease;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-12px) rotate(-1deg); }
+  30% { transform: translateX(10px) rotate(1deg); }
+  45% { transform: translateX(-8px); }
+  60% { transform: translateX(6px); }
+  75% { transform: translateX(-3px); }
+}
+
+/* ---------- progress bar ---------- */
+.hud {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-family: var(--font-chalk);
+  font-weight: 700;
+  color: var(--btn);
+  font-size: 0.95rem;
+}
+.hud-label,
+.hud-count { white-space: nowrap; }
+.bar {
+  flex: 1;
+  height: 14px;
+  border: 3px solid var(--edge);
+  border-radius: 999px;
+  background: #cfeaf0;
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #ffe74c, #ff9800);
+  transition: width 0.4s ease;
+}
+
+/* ---------- Sami and Kevin ---------- */
+.heroes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.hero {
+  height: clamp(70px, 20vw, 120px);
+  max-width: 26%;
+  width: auto;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.hero.hop {
+  animation: hop 0.5s ease 2;
+}
+@keyframes hop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+.mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* ---------- signs, prompts ---------- */
+.sign,
+.prompt {
+  background: #fff;
+  border: 4px solid var(--edge);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 var(--edge-shadow);
+  width: 100%;
+  text-align: center;
+}
+.sign {
+  padding: 12px 14px;
+}
+.sign-title {
+  font-family: var(--font-chalk);
+  font-weight: 700;
+  font-size: clamp(1.3rem, 6vw, 2rem);
+  color: #e65100;
+}
+.sign-en {
+  font-family: var(--font-chalk);
+  font-weight: 700;
+  font-size: clamp(1rem, 4.4vw, 1.3rem);
+  color: #1e6fbf;
+  margin-top: 4px;
+}
+.sign-jp {
+  font-size: clamp(0.85rem, 3.6vw, 1rem);
+  line-height: 1.7;
+  margin-top: 4px;
+}
+.btn-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.prompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  padding: 10px 12px;
+}
+.prompt-word {
+  font-family: var(--font-chalk);
+  font-weight: 700;
+  font-size: clamp(1.8rem, 9vw, 3rem);
+  color: var(--ink);
+}
+.prompt-cap {
+  width: 100%;
+  font-size: clamp(0.85rem, 3.6vw, 1rem);
+  line-height: 1.5;
+}
+.round-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 1.3rem;
+  flex: 0 0 auto;
+  -webkit-text-stroke: 0;
+}
+.round-btn::before {
+  display: none;
+}
+.blob {
+  height: clamp(56px, 16vw, 96px);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.blob.big {
+  height: clamp(90px, 26vw, 150px);
+}
+.blob-wrap {
+  position: relative;
+  display: inline-block;
+}
+.tick {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--correct);
+  color: #fff;
+  border: 3px solid #fff;
+  font-size: 1.2rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pop 0.35s ease;
+}
+@keyframes pop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Round 1: flip boxes ---------- */
+.gem-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 5), 1fr);
+  gap: clamp(6px, 2vw, 12px);
+  margin-top: 6px;
+}
+.flip {
+  perspective: 600px;
+  background: none;
+  border: 0;
+  padding: 0;
+  aspect-ratio: 1;
+  cursor: pointer;
+}
+.flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s ease;
+  transform-style: preserve-3d;
+}
+.flip.done .flip-inner {
+  transform: rotateY(180deg);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border: 3px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--edge-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.face.back {
+  transform: rotateY(180deg);
+  background: #fff;
+}
+.face.back img {
+  max-width: 78%;
+  max-height: 78%;
+  object-fit: contain;
+}
+.face.back .tick {
+  right: 3px;
+  bottom: 3px;
+  width: 34%;
+  height: 34%;
+  font-size: clamp(0.8rem, 4vw, 1.3rem);
+  border-width: 2px;
+  animation: none;
+}
+.flip:active .front {
+  transform: scale(0.95);
+}
+.flip.gray .front {
+  filter: grayscale(1) brightness(0.75);
+  opacity: 0.45;
+}
+.flip.gray {
+  pointer-events: none;
+}
+
+/* ---------- jumbles (words and letters) ---------- */
+.bottom {
+  margin-top: 6px;
+}
+.jumble {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: center;
+}
+.slots,
+.pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.slot {
+  min-width: clamp(44px, 13vw, 72px);
+  height: clamp(46px, 12vw, 58px);
+  padding: 0 8px;
+  border: 3px dashed #3d8fa0;
+  border-radius: 12px;
+  background: rgba(40, 117, 109, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-chalk);
+  font-weight: 700;
+  font-size: clamp(1.05rem, 4.6vw, 1.5rem);
+}
+.slot.filled {
+  border-style: solid;
+  border-color: var(--correct);
+  background: #fff;
+  animation: pop 0.25s ease;
+}
+.tile {
+  height: clamp(46px, 12vw, 58px);
+  padding: 0 14px;
+  font-size: clamp(1.05rem, 4.6vw, 1.5rem);
+}
+.tile.used {
+  visibility: hidden;
+}
+.letters .slot {
+  min-width: clamp(38px, 11vw, 52px);
+  padding: 0;
+}
+.letters .tile {
+  width: clamp(44px, 13vw, 58px);
+  padding: 0;
+}
+
+/* ---------- answer pills ---------- */
+.pills {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 420px;
+  margin: 8px auto 0;
+}
+.pill {
+  font-size: clamp(1.2rem, 5.6vw, 1.7rem);
+  padding: 14px 10px;
+}
+
+/* ---------- results ---------- */
+.results {
+  text-align: center;
+}
+.big-title {
+  font-family: var(--font-chalk);
+  font-size: clamp(1.7rem, 8vw, 2.6rem);
+  color: #ffb300;
+  -webkit-text-stroke: 1.5px #d35400;
+  text-shadow: 0 4px 0 #d35400;
+  margin: 4px 0 8px;
+}
+.score {
+  font-family: var(--font-chalk);
+  font-weight: 700;
+  font-size: clamp(2.8rem, 15vw, 5rem);
+  color: var(--btn);
+  line-height: 1.1;
+}
+.score-label {
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.stars {
+  font-size: 2.4rem;
+  letter-spacing: 6px;
+  margin: 4px 0 6px;
+}
+.stars span {
+  display: inline-block;
+  animation: pop 0.6s ease backwards;
+}
+.stars span:nth-child(2) { animation-delay: 0.3s; }
+.stars span:nth-child(3) { animation-delay: 0.6s; }
+.stars span.off {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+.result-msg {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  margin-bottom: 4px;
+}
+.confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  overflow: hidden;
+}
+.confetti span {
+  position: absolute;
+  top: -40px;
+  font-size: 1.6rem;
+  animation: fall linear forwards;
+}
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(540deg); }
+}
+
+@media (max-width: 420px) {
+  .back-btn { top: 10px; left: 10px; padding: 5px 12px; font-size: 0.85rem; }
+}
+/* ============================================================
+   iPad landscape: make the quiz fill almost the whole screen
+   ============================================================ */
+html,
+body {
+  height: 100dvh;
+  overflow: hidden;
+}
+body {
+  min-height: 0;
+  padding: 30px 12px 52px; /* top clears the icicles, bottom shows the mountains */
+  justify-content: flex-start;
+}
+h1.page-title {
+  font-size: clamp(1.1rem, 3.4dvh, 1.7rem);
+  padding: 2px 30px;
+  margin: 8px 0 12px;
+  -webkit-text-stroke: 2px yellow;
+}
+.back-btn {
+  top: 8px;
+  left: 10px;
+}
+
+/* the panel takes all the remaining space */
+#app {
+  flex: 1;
+  min-height: 0;
+  max-width: none;
+  padding: 14px 18px 18px;
+  display: flex;
+  flex-direction: column;
+}
+.screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* title / intro / results screens sit in the middle */
+.screen > :first-child {
+  margin-top: auto;
+}
+.screen > :last-child {
+  margin-bottom: auto;
+}
+
+/* progress bar */
+.hud {
+  font-size: 1.15rem;
+  margin-bottom: 12px;
+}
+.bar {
+  height: 18px;
+}
+
+/* Sami and Kevin */
+.heroes {
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.hero {
+  height: clamp(90px, 25dvh, 210px);
+  max-width: 22%;
+}
+.mid {
+  max-width: 640px;
+}
+
+/* prompt card */
+.prompt {
+  padding: 14px 18px;
+  gap: 10px 16px;
+}
+.prompt-word {
+  font-size: clamp(2.4rem, 9dvh, 4.5rem);
+}
+.prompt-cap {
+  font-size: clamp(1rem, 2.6dvh, 1.4rem);
+}
+.round-btn {
+  width: clamp(52px, 8dvh, 72px);
+  height: clamp(52px, 8dvh, 72px);
+  font-size: 1.6rem;
+}
+.blob {
+  height: clamp(70px, 15dvh, 130px);
+}
+.blob.big {
+  height: clamp(110px, 24dvh, 210px);
+}
+
+/* Round 1 color boxes fill the rest of the screen */
+.gem-grid {
+  flex: 1;
+  min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: clamp(10px, 1.6vw, 18px);
+  margin-top: 0;
+}
+.flip {
+  aspect-ratio: auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.face {
+  border-radius: 18px;
+}
+.face.back img {
+  max-width: 70%;
+  max-height: 70%;
+}
+
+/* jumbles: centered in the space under the characters */
+.bottom {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0;
+}
+.jumble {
+  width: 100%;
+  gap: clamp(24px, 6dvh, 56px);
+}
+.slots,
+.pool {
+  gap: clamp(10px, 1.6vw, 18px);
+}
+.slot {
+  min-width: clamp(70px, 9vw, 120px);
+  height: clamp(60px, 10dvh, 92px);
+  font-size: clamp(1.5rem, 4.6dvh, 2.6rem);
+  border-radius: 16px;
+}
+.tile {
+  height: clamp(60px, 10dvh, 92px);
+  font-size: clamp(1.5rem, 4.6dvh, 2.6rem);
+  padding: 0 clamp(20px, 3vw, 36px);
+}
+.letters .slot {
+  min-width: clamp(56px, 7vw, 86px);
+  padding: 0;
+}
+.letters .tile {
+  width: clamp(60px, 8vw, 92px);
+  padding: 0;
+}
+
+/* answer buttons side by side */
+.pills {
+  grid-template-columns: 1fr 1fr;
+  max-width: 900px;
+  gap: clamp(16px, 3vw, 32px);
+  margin: 0 auto;
+}
+.pill {
+  font-size: clamp(1.6rem, 5dvh, 2.8rem);
+  padding: clamp(16px, 3dvh, 28px) 12px;
+}
+
+/* intro / title screens */
+.sign {
+  padding: clamp(14px, 3dvh, 28px) 20px;
+}
+.sign-title {
+  font-size: clamp(1.8rem, 6dvh, 3.2rem);
+}
+.sign-en {
+  font-size: clamp(1.2rem, 3.4dvh, 2rem);
+}
+.sign-jp {
+  font-size: clamp(1rem, 2.6dvh, 1.4rem);
+}
+.wood.big {
+  font-size: clamp(1.5rem, 4.6dvh, 2.4rem);
+  padding: 14px 48px;
+}
+.btn-row {
+  margin-top: clamp(18px, 4dvh, 36px);
+}
+
+/* results */
+.big-title {
+  font-size: clamp(2.2rem, 8dvh, 4rem);
+}
+.score {
+  font-size: clamp(3.5rem, 14dvh, 7rem);
+}
+.stars {
+  font-size: clamp(2.4rem, 7dvh, 4rem);
+}
+.result-msg {
+  font-size: clamp(1.1rem, 3dvh, 1.7rem);
+}
+/* ============================================================
+   BIGGER TEXT + BUTTONS
+   ============================================================ */
+
+/* top strip */
+h1.page-title {
+  font-size: clamp(1.4rem, 4.4dvh, 2.2rem);
+  padding: 2px 40px;
+}
+.back-btn {
+  font-size: 1.3rem;
+  padding: 10px 22px;
+  border-radius: 18px;
+}
+
+/* progress bar */
+.hud {
+  font-size: 1.5rem;
+  gap: 16px;
+}
+.bar {
+  height: 24px;
+  border-width: 4px;
+}
+
+/* prompt card (color word, speaker button, captions) */
+.prompt {
+  padding: 18px 26px;
+  gap: 12px 22px;
+}
+.prompt-word {
+  font-size: clamp(3rem, 12dvh, 6rem);
+}
+.prompt-cap {
+  font-size: clamp(1.3rem, 3.4dvh, 1.9rem);
+}
+.round-btn {
+  width: clamp(64px, 10dvh, 92px);
+  height: clamp(64px, 10dvh, 92px);
+  font-size: 2rem;
+}
+.tick {
+  width: 56px;
+  height: 56px;
+  font-size: 1.9rem;
+  border-width: 4px;
+}
+.face.back .tick {
+  width: 36%;
+  height: 36%;
+  font-size: clamp(1.4rem, 5dvh, 2.6rem);
+}
+
+/* word and letter tiles + slots */
+.slot {
+  min-width: clamp(90px, 11vw, 150px);
+  height: clamp(76px, 13dvh, 120px);
+  font-size: clamp(2rem, 6.4dvh, 3.6rem);
+  border-width: 4px;
+}
+.tile {
+  height: clamp(76px, 13dvh, 120px);
+  font-size: clamp(2rem, 6.4dvh, 3.6rem);
+  padding: 0 clamp(26px, 3.6vw, 46px);
+  border-radius: 18px;
+}
+.letters .slot {
+  min-width: clamp(72px, 9vw, 110px);
+}
+.letters .tile {
+  width: clamp(76px, 10vw, 118px);
+  padding: 0;
+}
+.jumble {
+  gap: clamp(28px, 7dvh, 64px);
+}
+
+/* answer buttons in Round 2 */
+.pill {
+  font-size: clamp(2rem, 6.6dvh, 3.8rem);
+  padding: clamp(22px, 4.2dvh, 40px) 14px;
+  border-radius: 22px;
+}
+
+/* title and intro screens */
+.sign {
+  padding: clamp(18px, 4dvh, 36px) 28px;
+}
+.sign-title {
+  font-size: clamp(2.4rem, 8dvh, 4.4rem);
+}
+.sign-en {
+  font-size: clamp(1.6rem, 4.6dvh, 2.6rem);
+}
+.sign-jp {
+  font-size: clamp(1.3rem, 3.4dvh, 1.9rem);
+  line-height: 1.6;
+}
+.wood.big {
+  font-size: clamp(2rem, 6dvh, 3.2rem);
+  padding: 18px 64px;
+  border-radius: 20px;
+}
+
+/* congratulations screen */
+.big-title {
+  font-size: clamp(3rem, 10dvh, 5.2rem);
+}
+.score {
+  font-size: clamp(4.5rem, 18dvh, 9rem);
+}
+.score-label {
+  font-size: clamp(1.2rem, 3dvh, 1.8rem);
+}
+.stars {
+  font-size: clamp(3rem, 9dvh, 5rem);
+}
+.result-msg {
+  font-size: clamp(1.5rem, 4dvh, 2.4rem);
+}
+.results .wood {
+  font-size: clamp(1.5rem, 4.4dvh, 2.4rem);
+  padding: 14px 40px;
+}
+/* picture boxes (Round 1 with objects) */
+.face.front img {
+  max-width: 80%;
+  max-height: 80%;
+  object-fit: contain;
+}
+.face.back.labeled {
+  flex-direction: column;
+  gap: 6px;
+}
+.face.back.labeled img {
+  max-width: 72%;
+  max-height: 58%;
+}
+.face.back .lbl {
+  font-family: var(--font-chalk);
+  font-weight: 700;
+  font-size: clamp(1.1rem, 3.6dvh, 2rem);
+  color: var(--ink);
+  text-align: center;
+  padding: 0 6px;
+}
+.face.back.labeled .tick {
+  width: 30%;
+  height: 30%;
+}
+/* ============================================================
+   drag and drop rounds (units 1a, 1b)
+   ============================================================ */
+.dnd {
+  --pill: clamp(70px, 12dvh, 130px);
+}
+.dnd .hero {
+  height: clamp(60px, 13dvh, 120px);
+}
+.dnd .heroes {
+  margin-bottom: 8px;
+}
+.dnd .prompt {
+  padding: 8px 18px;
+}
+.dnd-board {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr));
+  gap: clamp(8px, 1.4vw, 18px);
+  align-items: center;
+}
+.dnd-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.dnd-q {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: clamp(90px, 20dvh, 190px);
+  background: #fff;
+  border: 4px solid var(--edge);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--edge-shadow);
+  padding: 6px;
+  cursor: pointer;
+}
+.dnd-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.dnd-word {
+  font-family: var(--font-chalk);
+  font-weight: 700;
+  font-size: clamp(1.8rem, 6dvh, 3.6rem);
+  color: var(--ink);
+}
+.dnd-fallback {
+  font-family: var(--font-chalk);
+  font-weight: 700;
+  font-size: 1.2rem;
+  text-align: center;
+}
+.dz {
+  width: var(--pill);
+  height: var(--pill);
+  border: 4px dashed #3d8fa0;
+  border-radius: 16px;
+  background: rgba(40, 117, 109, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, transform 0.15s;
+}
+.dz.over {
+  background: rgba(255, 213, 79, 0.55);
+  border-color: #e6a100;
+  transform: scale(1.08);
+}
+.dz.bad {
+  background: rgba(230, 72, 58, 0.35);
+  border-color: var(--wrong);
+}
+.dz.full {
+  border-style: solid;
+  border-color: var(--correct);
+  background: #e8f8ee;
+}
+.dnd-tray {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(10px, 1.6vw, 22px);
+  padding: 10px 0 4px;
+}
+.dnd-pill {
+  width: var(--pill);
+  height: var(--pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.dnd-pill.is-text {
+  font-size: clamp(2.4rem, 7.4dvh, 4.4rem);
+}
+.dnd-pill.is-img {
+  background: #fff;
+}
+.dnd-pimg {
+  max-width: 82%;
+  max-height: 82%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.dnd-pill.lifted {
+  opacity: 0.25;
+}
+.dnd-pill.ghost {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  transform: scale(1.12) rotate(-4deg);
+  box-shadow: 0 12px 20px rgba(0, 0, 0, 0.35);
+}
+.dz .dnd-pill.placed {
+  width: 100%;
+  height: 100%;
+  cursor: default;
+  touch-action: auto;
+  box-shadow: none;
+}
+.dnd-card .tick {
+  right: -6px;
+  top: -8px;
+  bottom: auto;
+  width: clamp(30px, 5dvh, 46px);
+  height: clamp(30px, 5dvh, 46px);
+  font-size: clamp(1rem, 3dvh, 1.6rem);
+  border-width: 3px;
+}
+/* ============================================================
+   RESULTS SCREEN: always fits (short windows, iPad landscape)
+   Everything on the Congratulations screen scales with the screen
+   height, and if it is still too tall the screen scrolls instead of
+   cutting the Play again button off.
+   ============================================================ */
+.results {
+  overflow-y: auto;
+  min-height: 0;
+}
+.results .big-title {
+  font-size: clamp(1.8rem, 7dvh, 4.2rem);
+  margin: 0 0 clamp(2px, 1dvh, 10px);
+}
+.results .heroes {
+  margin-bottom: clamp(2px, 1dvh, 10px);
+}
+.results .hero {
+  height: clamp(52px, 15dvh, 150px);
+}
+.results .score {
+  font-size: clamp(2.8rem, 11dvh, 7rem);
+}
+.results .score-label {
+  font-size: clamp(0.95rem, 2.4dvh, 1.6rem);
+}
+.results .stars {
+  font-size: clamp(2rem, 6.5dvh, 4.2rem);
+  margin: 0;
+}
+.results .result-msg {
+  font-size: clamp(1.1rem, 3.4dvh, 2.2rem);
+  line-height: 1.3;
+  margin: 0;
+}
+.results .btn-row {
+  margin-top: clamp(6px, 2dvh, 24px);
+}
+.results .wood {
+  font-size: clamp(1.2rem, 3.8dvh, 2.2rem);
+  padding: clamp(8px, 1.8dvh, 14px) clamp(24px, 5dvh, 40px);
+}
+
+/* ============================================================
+   LONG SENTENCES: quiz.js adds tight / tighter / tightest to the
+   tiles when a sentence would not fit on the screen.
+   ============================================================ */
+.jumble.tight { gap: clamp(10px, 2.5dvh, 26px); }
+.jumble.tight .slots, .jumble.tight .pool { gap: clamp(8px, 1.2vw, 14px); }
+.jumble.tight .slot, .jumble.tight .tile {
+  height: clamp(44px, 8dvh, 72px);
+  font-size: clamp(1.1rem, 3.6dvh, 2rem);
+}
+.jumble.tight .slot { min-width: clamp(56px, 7vw, 90px); }
+.jumble.tight .tile { padding: 0 clamp(12px, 1.8vw, 24px); }
+
+.jumble.tighter { gap: clamp(6px, 1.6dvh, 16px); }
+.jumble.tighter .slots, .jumble.tighter .pool { gap: 6px; }
+.jumble.tighter .slot, .jumble.tighter .tile {
+  height: clamp(36px, 6dvh, 52px);
+  font-size: clamp(1rem, 2.8dvh, 1.5rem);
+}
+.jumble.tighter .slot { min-width: clamp(40px, 5vw, 64px); padding: 0 6px; }
+.jumble.tighter .tile { padding: 0 clamp(8px, 1.2vw, 16px); }
+
+.jumble.tightest { gap: 6px; }
+.jumble.tightest .slots, .jumble.tightest .pool { gap: 4px; }
+.jumble.tightest .slot, .jumble.tightest .tile {
+  height: 34px;
+  font-size: 1rem;
+  border-width: 2px;
+}
+.jumble.tightest .slot { min-width: 34px; padding: 0 4px; }
+.jumble.tightest .tile { padding: 0 8px; }
+
+/* ============================================================
+   JAPANESE TEXT (jp on picture cards and sentence prompts)
+   ============================================================ */
+.prompt-jp, .prompt-jp-big, .lbl-jp {
+  font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Meiryo", system-ui, sans-serif;
+  font-weight: 700;
+}
+.prompt-jp {
+  font-size: 0.62em;
+  line-height: 1.2;
+  color: #3d8fa0;
+  margin-top: 2px;
+}
+.prompt-jp-big {
+  font-size: clamp(1.5rem, 5dvh, 3rem);
+  line-height: 1.35;
+  padding: 8px 14px;
+  text-align: center;
+  color: #214e57;
+}
+.face.back .lbl-jp {
+  font-size: clamp(0.9rem, 2.4dvh, 1.5rem);
+  line-height: 1.1;
+  text-align: center;
+  color: #3d8fa0;
+}
+
+/* word cards without pictures (faces: "text") */
+.face.front .lbl-front {
+  font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.3rem, 4.2dvh, 2.4rem);
+  line-height: 1.2;
+  text-align: center;
+  padding: 0 10px;
+  color: #214e57;
+}
+
+/* drag and drop with words on both rows (pill: "text"), e.g. present -> past tense */
+.dnd-words .dnd-q { height: clamp(60px, 12dvh, 110px); }
+.dnd-words .dnd-word {
+  font-size: clamp(1.2rem, 3.8dvh, 2.4rem);
+  line-height: 1.1;
+  text-align: center;
+}
+.dnd-words .dz { width: 100%; height: clamp(52px, 9dvh, 84px); }
+.dnd-words .dnd-pill,
+.dnd-words .dnd-pill.is-text {
+  width: clamp(120px, 15vw, 190px);
+  height: clamp(52px, 9dvh, 84px);
+  font-size: clamp(1rem, 3dvh, 1.7rem);
+  line-height: 1.1;
+  text-align: center;
+  padding: 0 8px;
+}
+.dnd-words .dz .dnd-pill.placed { width: 100%; height: 100%; }
+
+/* a space inside a spelling word (e.g. "went to") */
+.slot.gap-after { margin-right: clamp(14px, 2.6vw, 34px); }
+
+/* ============================================================
+   PICTURE / WORD ROUNDS: a wider prompt box so a phrase such as
+   "turn off the light" stays on one line (quiz.js shrinks the text
+   a little only if a phrase is still too long).
+   ============================================================ */
+.pick-screen .hero {
+  height: clamp(56px, 13dvh, 120px);
+  max-width: 16%;
+}
+.pick-screen .mid {
+  max-width: min(100%, 980px);
+}
+.pick-screen .prompt-word {
+  white-space: nowrap;
+  font-size: clamp(2.2rem, 9dvh, 4.5rem);
+}
+.pick-screen .prompt-word.prompt-jp-big {
+  font-size: clamp(1.8rem, 7dvh, 3.6rem);
+}

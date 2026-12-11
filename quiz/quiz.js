@@ -1,0 +1,1153 @@
+/* ============================================================
+   quiz.js  -  shared engine for the Adventure Island end-of-class quizzes.
+   Each quizNN.html just calls Quiz.start({...}) with a small config.
+
+   Step types you can use in "steps":
+     pick           hear a color word, tap the matching box (all colors used)
+     sentence       jumble the words of a sentence      items: [{ text, img? }]
+     spell          tap letters to spell a word         items: [{ word, img? }]
+     colorSentence  build the question, then choose the answer sentence
+     (spell also takes  extra:true  = one spare letter, shuffle:true, count:N)
+     (choose items take  say  and  full  = what is read aloud;  pick items take  say  and  jp  (pick items take  same:"x"  = identical pictures, either card is accepted)
+     (drag step  pill:"text"  = word on top, text pill to drag (present -> past);  pick step jpPrompt:true = Japanese word only, tap the picture; faces:"text" = word cards without pictures);  sentence items take  jp  = Japanese on top)
+     numbers        hear a number, tap it from 4 choices   { min, max, count }
+   Every step also takes:  label, en, jp  (text on its intro screen)
+   ============================================================ */
+const Quiz = (() => {
+  const DEFAULTS = {
+    subtitle: "",
+   imgPath: "/images/", // CHANGED: leading slash = always the site's root images folder
+    chars: {
+      sami: ["Sami1.png", "Sami4.png"], // [normal, happy]
+      kevin: ["Kevin1.png", "Kevin4.png"],
+    },
+    steps: [],
+  };
+   let cfg, app, right, wrong, actx, userCfg;
+
+  /* ---------- tiny helpers ---------- */
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  const shuffle = (a) => {
+    const b = a.slice();
+    for (let i = b.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [b[i], b[j]] = [b[j], b[i]];
+    }
+    return b;
+  };
+  const shuffleDifferent = (a) => {
+    if (new Set(a).size < 2) return a.slice();
+    let b;
+    do {
+      b = shuffle(a);
+    } while (b.join("\u0001") === a.join("\u0001"));
+    return b;
+  };
+  const tokenize = (t) => t.match(/[\w']+|[^\s\w']/g) || [];
+  const imgOf = (o) => cfg.imgPath + (o.img || o.id + ".png");
+
+  const btn = (text, fn, cls) => {
+    const b = el("button", cls || "wood", text);
+    b.type = "button";
+    if (fn) b.addEventListener("click", fn);
+    return b;
+  };
+
+  /* ---------- voice + sounds ---------- */
+  function say(text) {
+    if (!text || !("speechSynthesis" in window)) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.8;
+      u.pitch = 1.1;
+      const v = speechSynthesis.getVoices().find((x) => x.lang.replace("_", "-") === "en-US");
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  const speaker = (t) => btn("🔊", () => say(typeof t === "function" ? t() : t), "wood round-btn");
+
+  function ctx() {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    return actx;
+  }
+  function beep(freq, dur, type, delay) {
+    try {
+      const c = ctx();
+      const o = c.createOscillator();
+      const g = c.createGain();
+      const t = c.currentTime + (delay || 0);
+      o.type = type || "sine";
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.15, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g);
+      g.connect(c.destination);
+      o.start(t);
+      o.stop(t + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    tap: () => beep(520, 0.1),
+    good: () => {
+      beep(660, 0.15);
+      beep(880, 0.22, "sine", 0.12);
+    },
+    bad: () => beep(150, 0.3, "sawtooth"),
+  };
+  // call inside a tap so iPads/iPhones allow voice + sound afterwards
+  function unlock() {
+    try {
+      if ("speechSynthesis" in window) {
+        const u = new SpeechSynthesisUtterance(" ");
+        u.volume = 0;
+        speechSynthesis.speak(u);
+      }
+      if (ctx().state === "suspended") ctx().resume();
+    } catch (e) {}
+  }
+
+  /* ---------- screen pieces ---------- */
+  function shake() {
+    app.classList.remove("shake");
+    void app.offsetWidth;
+    app.classList.add("shake");
+    try {
+      navigator.vibrate && navigator.vibrate(120);
+    } catch (e) {}
+  }
+
+  function hero(who) {
+    const i = el("img", "hero");
+    i.src = cfg.chars[who][0];
+    i.alt = who;
+    i.dataset.hero = who;
+    i.onerror = () => (i.style.visibility = "hidden");
+    return i;
+  }
+  function cheer() {
+    const all = () => document.querySelectorAll("img[data-hero]");
+    all().forEach((i) => {
+      i.src = cfg.chars[i.dataset.hero][1];
+      i.classList.add("hop");
+    });
+    setTimeout(() => {
+      all().forEach((i) => {
+        i.src = cfg.chars[i.dataset.hero][0];
+        i.classList.remove("hop");
+      });
+    }, 900);
+  }
+  function heroesRow(content) {
+    const row = el("div", "heroes");
+    const mid = el("div", "mid");
+    if (content) mid.append(content);
+    row.append(hero("sami"), mid, hero("kevin"));
+    return { row, mid };
+  }
+
+  function screen(cls) {
+    app.replaceChildren();
+    const s = el("div", "screen" + (cls ? " " + cls : ""));
+    app.append(s);
+    return s;
+  }
+  function hud(parent, label, total) {
+    const w = el("div", "hud");
+    const bar = el("div", "bar");
+    const fill = el("i");
+    const count = el("span", "hud-count");
+    bar.append(fill);
+    w.append(el("span", "hud-label", label || ""), bar, count);
+    parent.append(w);
+    return {
+      set(n) {
+        fill.style.width = (total ? (n / total) * 100 : 0) + "%";
+        count.textContent = Math.min(n + 1, total) + " / " + total;
+      },
+    };
+  }
+  function blob(o, big) {
+    const i = el("img", "blob" + (big ? " big" : ""));
+    i.src = imgOf(o);
+    i.alt = o.label || "";
+    i.onerror = () => (i.style.display = "none");
+    return i;
+  }
+  const tick = () => el("span", "tick", "✔");
+
+  /* ---------- the tap-to-build jumble (words or letters) ---------- */
+  function jumble(tokens, o, onDone) {
+    const box = el("div", "jumble" + (o.letters ? " letters" : ""));
+    const slots = el("div", "slots");
+    const pool = el("div", "pool");
+    tokens.forEach(() => slots.append(el("div", "slot")));
+    (o.gaps || []).forEach((i) => slots.children[i] && slots.children[i].classList.add("gap-after"));
+    let next = 0;
+    let lock = false;
+       const order = shuffleDifferent(tokens);
+    (o.extras || []).forEach((x) =>
+      order.splice(Math.floor(Math.random() * (order.length + 1)), 0, x)
+    );
+    order.forEach((t) => {
+      const b = btn(t, null, "wood tile");
+      b.addEventListener("click", () => {
+        if (lock || b.disabled) return;
+        if (t === tokens[next]) {
+          const sl = slots.children[next];
+          sl.textContent = t;
+          sl.classList.add("filled");
+          b.classList.add("used");
+          b.disabled = true;
+          next++;
+          right++;
+          sfx.tap();
+                   if (next === tokens.length) {
+            lock = true;
+            pool.querySelectorAll(".tile:not(.used)").forEach((x) => x.classList.add("used"));
+            sfx.good();
+            cheer();
+            if (o.finish) say(o.finish);
+            setTimeout(onDone, o.finish ? 1500 : 900);
+          }
+        } else {
+          wrong++;
+          shake();
+          sfx.bad();
+        }
+      });
+      pool.append(b);
+    });
+    box.append(slots, pool);
+    return box;
+  }
+
+  /* ---------- screens ---------- */
+  function showTitle() {
+    const s = screen();
+    const sign = el("div", "sign");
+       sign.append(el("div", "sign-title", "Snow Quiz!"), el("p", "sign-en", cfg.subtitle));
+    s.append(heroesRow(sign).row);
+    const r = el("div", "btn-row");
+    r.append(
+      btn("Start!", () => {
+        unlock();
+        next(0);
+      }, "wood big")
+    );
+    s.append(r);
+  }
+
+  function intro(st, go) {
+    const s = screen();
+    const sign = el("div", "sign");
+       sign.append(el("div", "sign-title", st.label || ""), el("p", "sign-en", st.en || ""));
+    s.append(heroesRow(sign).row);
+    const r = el("div", "btn-row");
+    r.append(
+      btn("Go!", () => {
+        unlock();
+        go();
+      }, "wood big")
+    );
+    s.append(r);
+  }
+
+  function next(i) {
+    if (i >= cfg.steps.length) return showResults();
+    const st = cfg.steps[i];
+    intro(st, () => RUN[st.type](st, () => next(i + 1)));
+  }
+
+  /* Round: hear a color, tap the matching box (flip + tick) */
+  function runPick(st, done) {
+      const all = st.items || st.colors;
+    const colors = st.count ? shuffle(all).slice(0, st.count) : all;
+    const s = screen();
+    s.classList.add("pick-screen"); // wide prompt box: the word stays on one line
+    const h = hud(s, st.label, colors.length);
+    let cur = null;
+    const word = el("div", "prompt-word");
+    const prompt = el("div", "prompt");
+    // jpPrompt: show the Japanese word only (no English voice); the student taps the matching picture
+    prompt.append(word);
+    if (!st.jpPrompt) prompt.append(speaker(() => cur && (cur.say || cur.label)));
+    s.append(heroesRow(prompt).row);
+
+    const grid = el("div", "gem-grid");
+    grid.style.setProperty("--cols", st.cols || (colors.length > 6 ? 5 : 3));
+    const cards = colors.map((c) => {
+      const b = el("button", "flip");
+      b.type = "button";
+      b.setAttribute("aria-label", c.label);
+      const inner = el("div", "flip-inner");
+      const front = el("div", "face front");
+      const back = el("div", "face back");
+      const img = el("img");
+      if (st.faces !== "text") img.src = imgOf(c); // word cards need no picture
+      img.alt = c.label;
+      if (st.faces === "text") {
+        // word cards: the English text is on the front, a tick appears on the back
+        front.style.background = "#fffdf0";
+               front.append(el("div", "lbl-front", st.cardJp && c.jp ? c.jp : c.label));
+        back.classList.add("labeled");
+        if (st.cardJp && c.jp) back.append(el("div", "lbl", c.jp), tick());
+        else back.append(el("div", "lbl", c.label), ...(c.jp ? [el("div", "lbl-jp", c.jp)] : []), tick());
+      } else if (st.faces === "image") {
+        // picture boxes: the picture is on the front, the word + tick on the back
+        front.style.background = "#fffdf0";
+        const fimg = el("img");
+        fimg.src = imgOf(c);
+        fimg.alt = "";
+        fimg.onerror = () => {
+          fimg.style.display = "none";
+          front.textContent = c.label;
+        };
+        front.append(fimg);
+        back.classList.add("labeled");
+        img.onerror = () => (img.style.display = "none");
+        back.append(img, el("div", "lbl", c.label), ...(c.jp ? [el("div", "lbl-jp", c.jp)] : []), tick());
+      } else {
+        // color boxes: flat color on the front, picture + tick on the back
+        front.style.background = c.hex;
+        img.onerror = () => {
+          img.style.display = "none";
+          back.style.background = c.hex;
+        };
+        back.append(img, tick());
+      }
+      inner.append(front, back);
+      b.append(inner);
+      grid.append(b);
+      return { c, b };
+    });
+    s.append(grid);
+
+    const queue = shuffle(colors);
+    let idx = 0;
+    let locked = true;
+    const ask = () => {
+      if (idx >= queue.length) {
+        h.set(idx);
+        setTimeout(done, 900);
+        return;
+      }
+      cur = queue[idx];
+      if (st.jpPrompt && cur.jp) {
+        word.textContent = cur.jp;
+        word.classList.add("prompt-jp-big");
+      } else {
+        word.textContent = cur.label;
+        word.classList.remove("prompt-jp-big");
+              if (cur.jp && st.promptJp !== false) word.append(el("div", "prompt-jp", cur.jp));
+      }
+      fitWord(word, prompt);
+      h.set(idx);
+      cards.forEach((x) => x.b.classList.remove("gray"));
+      locked = false;
+      if (!st.jpPrompt) setTimeout(() => say(cur.say || cur.label), 300);
+    };
+    cards.forEach(({ c, b }) =>
+      b.addEventListener("click", () => {
+        if (locked || b.classList.contains("done") || b.classList.contains("gray")) return;
+        // same:"x" on two items = their pictures are identical, so either card is right for either word
+        const sameGroup = cur.same && c.same === cur.same;
+        if (c.id === cur.id || sameGroup) {
+          locked = true;
+          right++;
+          b.classList.add("done");
+          if (c.id !== cur.id) {
+            // the other (identical) card was tapped: show the word that was asked on its back
+            const l = b.querySelector(".lbl");
+            if (l) l.textContent = cur.label;
+            const j = b.querySelector(".lbl-jp");
+            if (j) j.textContent = cur.jp || "";
+          }
+          sfx.good();
+          cheer();
+          say(cur.say || cur.label);
+          idx++;
+          setTimeout(ask, 1400);
+        } else {
+          wrong++;
+          b.classList.add("gray");
+          shake();
+          sfx.bad();
+        }
+      })
+    );
+    ask();
+  }
+  // keep a long word or phrase on ONE line: shrink the text only if it does not fit the prompt box
+  function fitWord(word, box) {
+    word.style.fontSize = "";
+    const room = box.clientWidth - 150; // leave space for the speaker button
+    const need = word.scrollWidth;
+    if (room > 0 && need > room) {
+      word.style.fontSize = (parseFloat(getComputedStyle(word).fontSize) * room) / need + "px";
+    }
+  }
+
+  // long sentences: if the tiles do not fit on the screen, shrink them step by step
+  function fitJumble(box) {
+    const scr = box && box.closest(".screen");
+    if (!scr) return;
+    ["tight", "tighter", "tightest"].some((c) => {
+      if (scr.scrollHeight <= scr.clientHeight + 1) return true;
+      box.classList.add(c);
+      return false;
+    });
+  }
+
+  // a random letter that is NOT in the word (the spare tile in spelling rounds: extra:true)
+  function extraLetter(word) {
+    const used = word.toLowerCase();
+    const spare = ALPHA.filter((x) => used.indexOf(x) < 0);
+    return spare[Math.floor(Math.random() * spare.length)];
+  }
+  /* Round: sentence jumble (words) or spelling (letters) */
+  function runItems(st, done, letters) {
+    // optional: shuffle:true picks the items in random order, count:N uses only N of them
+    const items = st.shuffle ? shuffle(st.items).slice(0, st.count || st.items.length) : st.items;
+    const s = screen();
+    const h = hud(s, st.label, items.length);
+    const { row, mid } = heroesRow();
+    const bottom = el("div", "bottom");
+    s.append(row, bottom);
+    let i = 0;
+    const show = () => {
+      if (i >= items.length) return done();
+      const it = items[i];
+      h.set(i);
+      const text = letters ? it.word : it.text;
+      const tokens = letters ? Array.from(text).filter((c) => c.trim()) : tokenize(text);
+      // spaces in a spelling word ("went to") become a small gap between the boxes
+      const gaps = [];
+      if (letters) {
+        let n = 0;
+        Array.from(text).forEach((c) => (c.trim() ? n++ : gaps.push(n - 1)));
+      }
+      const card = el("div", "prompt");
+      if (it.img) card.append(blob(it));
+      // jp: the Japanese sentence is shown on top and the English is NOT read aloud until it is built
+      if (it.jp) card.append(el("div", "prompt-jp-big", it.jp));
+      else card.append(speaker(text));
+      if (st.caption) card.append(el("div", "prompt-cap", st.caption));
+      mid.replaceChildren(card);
+      bottom.replaceChildren(
+               jumble(tokens, { letters, gaps, finish: text, extras: it.extras || (letters && st.extra ? [extraLetter(text)] : undefined) }, () => {
+          i++;
+          show();
+        })
+      );
+      fitJumble(bottom.firstChild);
+      if (!it.jp) setTimeout(() => say(text), 300);
+    };
+    show();
+  }
+
+  /* Round: build the question, then pick the right answer sentence */
+  function runColorSentence(st, done) {
+        const pool = st.items || st.colors;
+    const qs = shuffle(pool).slice(0, st.count || 6);
+    const qText = st.question || "What color is this?";
+    const tokens = tokenize(qText);
+    const s = screen();
+    const h = hud(s, st.label, qs.length);
+    const { row, mid } = heroesRow();
+    const bottom = el("div", "bottom");
+    s.append(row, bottom);
+    let i = 0;
+
+    const choose = (c) => {
+      let locked = false;
+      const wrap = el("div", "blob-wrap");
+      wrap.append(blob(c, true));
+      const card = el("div", "prompt");
+      card.append(wrap, speaker(qText), el("div", "prompt-cap", qText));
+      mid.replaceChildren(card);
+
+           const others = pool.filter((x) => x.id !== c.id);
+      const other = others[Math.floor(Math.random() * others.length)];
+      const pills = el("div", "pills");
+      shuffle([c, other]).forEach((o) => {
+        const b = btn("It's " + o.label + ".", () => {
+          if (locked || b.classList.contains("gray")) return;
+          if (o.id === c.id) {
+            locked = true;
+            right++;
+            b.classList.add("good");
+            wrap.append(tick());
+            sfx.good();
+            cheer();
+            say("It's " + c.label + ".");
+            setTimeout(() => {
+              i++;
+              ask();
+            }, 1500);
+          } else {
+            wrong++;
+            b.classList.add("gray");
+            shake();
+            sfx.bad();
+          }
+        }, "wood pill");
+        pills.append(b);
+      });
+      bottom.replaceChildren(pills);
+      setTimeout(() => say(qText), 300);
+    };
+
+    const ask = () => {
+      if (i >= qs.length) return done();
+      h.set(i);
+      const c = qs[i];
+      if (st.jumble === false) return choose(c);
+      const card = el("div", "prompt");
+      card.append(el("div", "prompt-cap", st.caption || "Make the question!"));
+      mid.replaceChildren(card);
+      bottom.replaceChildren(jumble(tokens, {}, () => choose(c)));
+    };
+    ask();
+  }
+  /* ---------- drag and drop rounds ---------- */
+  // draws items that no earlier round of the same "pool" has used
+  function draw(st) {
+    cfg._taken = cfg._taken || {};
+    const key = st.pool || "default";
+    const taken = (cfg._taken[key] = cfg._taken[key] || {});
+    const fresh = shuffle(st.items.filter((x) => !taken[x.id]));
+    const chosen = fresh.slice(0, st.perRound || 8);
+    chosen.forEach((x) => (taken[x.id] = true));
+    return chosen;
+  }
+
+  function runDrag(st, done) {
+    const items = draw(st);
+    const topIsImg = st.top === "img";
+    // pill:"text" = word cards on top (it.text) and text pills to drag (it.pill), e.g. present -> past
+    const wordMode = st.pill === "text";
+    const s = screen("dnd");
+    if (wordMode) s.classList.add("dnd-words");
+    const h = hud(s, st.label, items.length);
+    h.set(0);
+    const sign = el("div", "prompt");
+    sign.append(el("div", "prompt-cap", st.caption || "Drag each one to the right place!"));
+    s.append(heroesRow(sign).row);
+
+    const board = el("div", "dnd-board");
+    board.style.setProperty("--cols", items.length);
+    const tray = el("div", "dnd-tray");
+    let placed = 0;
+    let drag = null;
+
+    const picture = (it, cls) => {
+      const i = el("img", cls);
+      i.src = imgOf(it);
+      i.alt = "";
+      i.draggable = false;
+      i.onerror = () => i.replaceWith(el("div", "dnd-fallback", it.say || it.id));
+      return i;
+    };
+
+    // top row: the pictures (or words) with an empty slot under each
+    items.forEach((it) => {
+      const card = el("div", "dnd-card");
+      const q = el("div", "dnd-q");
+      q.append(topIsImg ? picture(it, "dnd-img") : el("div", "dnd-word", it.text));
+      q.addEventListener("click", () => say(it.say || it.id));
+      const dz = el("div", "dz");
+      dz.dataset.id = it.id;
+      card.append(q, dz);
+      board.append(card);
+    });
+
+    // dragging uses pointer events so it works with a finger on the iPad
+    const centre = (e) => ({ x: e.clientX, y: e.clientY - 36 });
+    const clearOver = () =>
+      document.querySelectorAll(".dz.over").forEach((d) => d.classList.remove("over"));
+    const dzAt = (c) => {
+      const t = document.elementFromPoint(c.x, c.y);
+      return t && t.closest ? t.closest(".dz") : null;
+    };
+    const follow = (e) => {
+      if (!drag) return;
+      const c = centre(e);
+      drag.ghost.style.left = c.x - drag.w / 2 + "px";
+      drag.ghost.style.top = c.y - drag.h / 2 + "px";
+      clearOver();
+      const dz = dzAt(c);
+      if (dz && !dz.classList.contains("full")) dz.classList.add("over");
+    };
+    const finish = (e) => {
+      if (!drag) return;
+      const g = drag;
+      drag = null;
+      window.removeEventListener("pointermove", follow);
+      window.removeEventListener("pointerup", finish);
+      window.removeEventListener("pointercancel", finish);
+      const dz = e.type === "pointercancel" ? null : dzAt(centre(e));
+      g.ghost.remove();
+      g.p.classList.remove("lifted");
+      clearOver();
+      if (!dz || dz.classList.contains("full")) return;
+      if (dz.dataset.id === g.it.id) {
+        dz.classList.add("full");
+        dz.append(g.p);
+        g.p.classList.add("placed");
+        dz.parentNode.append(tick());
+        right++;
+        placed++;
+        sfx.good();
+        cheer();
+        say(g.it.say || g.it.id);
+        h.set(placed);
+        if (placed === items.length) setTimeout(done, 1600);
+      } else {
+        wrong++;
+        dz.classList.add("bad");
+        setTimeout(() => dz.classList.remove("bad"), 500);
+        shake();
+        sfx.bad();
+      }
+    };
+    const begin = (e, p, it) => {
+      if (drag || p.classList.contains("placed")) return;
+      e.preventDefault();
+      const r = p.getBoundingClientRect();
+      const ghost = p.cloneNode(true);
+      ghost.classList.add("ghost");
+      ghost.style.width = r.width + "px";
+      ghost.style.height = r.height + "px";
+      document.body.append(ghost);
+      p.classList.add("lifted");
+      drag = { p, it, ghost, w: r.width, h: r.height };
+      follow(e);
+      window.addEventListener("pointermove", follow);
+      window.addEventListener("pointerup", finish);
+      window.addEventListener("pointercancel", finish);
+    };
+
+    // bottom row: the pieces to drag, in random order
+    shuffle(items).forEach((it) => {
+      const p = el("div", "wood dnd-pill" + (topIsImg || wordMode ? " is-text" : " is-img"));
+      if (topIsImg) p.textContent = it.text;
+      else if (wordMode) p.textContent = it.pill;
+      else p.append(picture(it, "dnd-pimg"));
+      p.dataset.id = it.id;
+      p.addEventListener("pointerdown", (e) => begin(e, p, it));
+      tray.append(p);
+    });
+    s.append(board, tray);
+  }
+    /* Round: answer a question by tapping a pill (any answer is correct) */
+  function runAnswer(st, done) {
+       const qs = st.count ? shuffle(st.items).slice(0, st.count) : st.items;
+    const s = screen();
+    const h = hud(s, st.label, qs.length);
+    const { row, mid } = heroesRow();
+    const bottom = el("div", "bottom");
+    s.append(row, bottom);
+    let i = 0;
+
+    const ask = () => {
+      if (i >= qs.length) return done();
+      const q = qs[i];
+      let locked = false;
+      h.set(i);
+      const wrap = el("div", "blob-wrap");
+      if (q.img) wrap.append(blob(q, true));
+      const card = el("div", "prompt");
+      if (q.img) card.append(wrap);
+      card.append(speaker(q.q), el("div", "prompt-cap", q.q));
+      mid.replaceChildren(card);
+
+      const pills = el("div", "pills");
+            if (q.answers.length === 1) {
+        pills.style.gridTemplateColumns = "1fr";
+        pills.style.maxWidth = "460px";
+      }
+      q.answers.forEach((a) => {
+        const b = btn(a, () => {
+          if (locked) return;
+          locked = true;
+          right++;
+          b.classList.add("good");
+          wrap.append(tick());
+          sfx.good();
+          cheer();
+          say(a);
+          setTimeout(() => {
+            i++;
+            ask();
+          }, 1500);
+        }, "wood pill");
+        pills.append(b);
+      });
+      bottom.replaceChildren(pills);
+      setTimeout(() => say(q.q), 300);
+    };
+    ask();
+  }
+    /* Round: look at the picture, answer "Yes, it is." / "No, it isn't." */
+  function runYesNo(st, done) {
+    const pool = st.items;
+    const both = st.answers !== "yes";
+    const targets = shuffle(pool).slice(0, st.count || 6);
+    const flags = shuffle(targets.map((_, k) => (both ? k % 2 === 0 : true)));
+    const qs = targets.map((t, k) => {
+      if (flags[k]) return { t, shown: t, yes: true };
+      const ids = t.no ? pool.filter((x) => t.no.includes(x.id)) : pool.filter((x) => x.id !== t.id);
+      return { t, shown: ids[Math.floor(Math.random() * ids.length)], yes: false };
+    });
+    const template = st.question || "Is it {w}?";
+    const s = screen();
+    const h = hud(s, st.label, qs.length);
+    const { row, mid } = heroesRow();
+    const bottom = el("div", "bottom");
+    s.append(row, bottom);
+    let i = 0;
+
+    const ask = () => {
+      if (i >= qs.length) return done();
+      const q = qs[i];
+      const qText = template.replace("{w}", q.t.w || q.t.label);
+      let locked = false;
+      h.set(i);
+      const wrap = el("div", "blob-wrap");
+      wrap.append(blob(q.shown, true));
+      const card = el("div", "prompt");
+      card.append(wrap, speaker(qText), el("div", "prompt-cap", qText));
+      mid.replaceChildren(card);
+
+      const pills = el("div", "pills");
+      const opts = both ? [["Yes, it is.", true], ["No, it isn't.", false]] : [["Yes, it is.", true]];
+      if (!both) {
+        pills.style.gridTemplateColumns = "1fr";
+        pills.style.maxWidth = "460px";
+      }
+      opts.forEach(([text, isYes]) => {
+        const b = btn(text, () => {
+          if (locked || b.classList.contains("gray")) return;
+          if (isYes === q.yes) {
+            locked = true;
+            right++;
+            b.classList.add("good");
+            wrap.append(tick());
+            sfx.good();
+            cheer();
+            say(text);
+            setTimeout(() => {
+              i++;
+              ask();
+            }, 1500);
+          } else {
+            wrong++;
+            b.classList.add("gray");
+            shake();
+            sfx.bad();
+          }
+        }, "wood pill");
+        pills.append(b);
+      });
+      bottom.replaceChildren(pills);
+      setTimeout(() => say(qText), 300);
+    };
+    ask();
+  }
+    /* Round: see a group of animals, choose the right "How many?" answer */
+  function runHowMany(st, done) {
+    const qs = shuffle(st.items).slice(0, st.count || 6);
+    const template = st.question || "How many {w}?";
+    const s = screen();
+    const h = hud(s, st.label, qs.length);
+    const { row, mid } = heroesRow();
+    const bottom = el("div", "bottom");
+    s.append(row, bottom);
+    let i = 0;
+
+    const ask = () => {
+      if (i >= qs.length) return done();
+      const q = qs[i];
+      const qText = template.replace("{w}", q.w);
+      const wrongN = shuffle([1, 2, 3, 4, 5].filter((x) => x !== q.n))[0];
+      let locked = false;
+      h.set(i);
+      const wrap = el("div", "blob-wrap");
+      wrap.append(blob(q, true));
+      const card = el("div", "prompt");
+      card.append(wrap, speaker(qText), el("div", "prompt-cap", qText));
+      mid.replaceChildren(card);
+
+      const pills = el("div", "pills");
+      shuffle([q.n, wrongN]).forEach((n) => {
+        const text = n + " " + (n === 1 ? q.id : q.w) + ".";
+        const b = btn(text, () => {
+          if (locked || b.classList.contains("gray")) return;
+          if (n === q.n) {
+            locked = true;
+            right++;
+            b.classList.add("good");
+            wrap.append(tick());
+            sfx.good();
+            cheer();
+            say(text);
+            setTimeout(() => {
+              i++;
+              ask();
+            }, 1500);
+          } else {
+            wrong++;
+            b.classList.add("gray");
+            shake();
+            sfx.bad();
+          }
+        }, "wood pill");
+        pills.append(b);
+      });
+      bottom.replaceChildren(pills);
+      setTimeout(() => say(qText), 300);
+    };
+    ask();
+  }
+    /* Round: look at the picture, choose the right answer (correct: index, or "any") */
+  function runChoose(st, done) {
+    const qs = shuffle(st.items).slice(0, st.count || 6);
+    const s = screen();
+    const h = hud(s, st.label, qs.length);
+    const { row, mid } = heroesRow();
+    const bottom = el("div", "bottom");
+    s.append(row, bottom);
+    let i = 0;
+
+    const ask = () => {
+      if (i >= qs.length) return done();
+      const q = qs[i];
+      const spoken = (q.say || q.q).replace(/_+/g, " ... ");
+      let locked = false;
+      h.set(i);
+      const wrap = el("div", "blob-wrap");
+      if (q.img) wrap.append(blob(q, true));
+      const card = el("div", "prompt");
+      if (q.img) card.append(wrap);
+      card.append(speaker(spoken), el("div", "prompt-cap", q.q));
+      mid.replaceChildren(card);
+
+      const pills = el("div", "pills");
+      shuffle(q.answers.map((text, idx) => ({ text, idx }))).forEach(({ text, idx }) => {
+        const b = btn(text, () => {
+          if (locked || b.classList.contains("gray")) return;
+          if (q.correct === "any" || q.correct === idx) {
+            locked = true;
+            right++;
+            b.classList.add("good");
+            if (q.img) wrap.append(tick());
+            sfx.good();
+            cheer();
+            say(q.full || text);
+            setTimeout(() => {
+              i++;
+              ask();
+            }, 1500);
+          } else {
+            wrong++;
+            b.classList.add("gray");
+            shake();
+            sfx.bad();
+          }
+        }, "wood pill");
+        pills.append(b);
+      });
+      bottom.replaceChildren(pills);
+      setTimeout(() => say(spoken), 300);
+    };
+    ask();
+  }
+    /* Round: hear a letter name, tap it from 3 choices; the letters build a word */
+  const LETTER_NAMES = {
+    a: "ay", b: "bee", c: "see", d: "dee", e: "ee", f: "eff", g: "jee", h: "aitch",
+    i: "eye", j: "jay", k: "kay", l: "el", m: "em", n: "en", o: "oh", p: "pee",
+    q: "cue", r: "are", s: "ess", t: "tee", u: "you", v: "vee", w: "double you",
+    x: "ex", y: "why", z: "zee",
+  };
+  const ALPHA = Object.keys(LETTER_NAMES);
+
+  function runLetterWord(st, done) {
+    const words = shuffle(st.items).slice(0, st.count || 1);
+    const total = words.reduce((n, w) => n + w.word.length, 0);
+    const s = screen();
+    const h = hud(s, st.label, total);
+    const { row, mid } = heroesRow();
+    const bottom = el("div", "bottom");
+    s.append(row, bottom);
+    let wi = 0;
+    let step = 0;
+
+    const showWord = () => {
+      if (wi >= words.length) return done();
+      const it = words[wi];
+      const letters = Array.from(it.word);
+      let pos = 0;
+      let lock = false;
+
+      const card = el("div", "prompt");
+      if (it.img) card.append(blob(it));
+      card.append(
+        speaker(() => LETTER_NAMES[letters[pos]]),
+        el("div", "prompt-cap", st.caption || "Listen and tap the letter!")
+      );
+      mid.replaceChildren(card);
+
+      const box = el("div", "jumble letters");
+      const slots = el("div", "slots");
+      const pool = el("div", "pool");
+      letters.forEach(() => slots.append(el("div", "slot")));
+      box.append(slots, pool);
+      bottom.replaceChildren(box);
+
+      const offer = () => {
+        pool.replaceChildren();
+        const target = letters[pos];
+        const others = shuffle(ALPHA.filter((x) => x !== target)).slice(0, 2);
+        shuffle([target, ...others]).forEach((L) => {
+          const b = btn(L.toUpperCase() + L, () => {
+            if (lock || b.classList.contains("gray")) return;
+            if (L === target) {
+              lock = true;
+              right++;
+              const sl = slots.children[pos];
+              sl.textContent = L;
+              sl.classList.add("filled");
+              sfx.tap();
+              pos++;
+              step++;
+              h.set(step);
+              if (pos === letters.length) {
+                pool.replaceChildren();
+                sfx.good();
+                cheer();
+                say(it.word);
+                setTimeout(() => {
+                  wi++;
+                  showWord();
+                }, 1800);
+              } else {
+                setTimeout(() => {
+                  lock = false;
+                  offer();
+                }, 500);
+              }
+            } else {
+              wrong++;
+              b.classList.add("gray");
+              shake();
+              sfx.bad();
+            }
+          }, "wood tile");
+          pool.append(b);
+        });
+        setTimeout(() => say(LETTER_NAMES[target]), 300);
+      };
+      h.set(step);
+      offer();
+    };
+    showWord();
+  }
+  /* Round: hear a number, tap it from 4 choices.  Config: min, max (default 1-100),
+     count (default 8 questions, spread evenly across the range) */
+  const NUM_ONES = [
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+    "eighteen", "nineteen",
+  ];
+  const NUM_TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+  const numWords = (n) =>
+    n === 100
+      ? "one hundred"
+      : n < 20
+      ? NUM_ONES[n]
+      : NUM_TENS[Math.floor(n / 10)] + (n % 10 ? "-" + NUM_ONES[n % 10] : "");
+
+  // 3 wrong answers that are easy to confuse with n (13/30, 16/61, 25/35, 24/23 ...)
+  function numChoices(n, lo, hi) {
+    const ok = (x) => x >= lo && x <= hi && x !== n;
+    const special = [];
+    if (n >= 13 && n <= 19) special.push((n - 10) * 10); // thirteen -> thirty
+    if (n % 10 === 0 && n >= 30 && n <= 90) special.push(n / 10 + 10); // thirty -> thirteen
+    if (n >= 10 && n < 100) special.push(parseInt(String(n).split("").reverse().join(""), 10)); // 16 -> 61
+    const near = [n - 1, n + 1, n - 10, n + 10];
+    const out = [];
+    shuffle(special.filter(ok))
+      .concat(shuffle(near.filter(ok)))
+      .forEach((x) => {
+        if (out.length < 3 && out.indexOf(x) < 0) out.push(x);
+      });
+    let guard = 0;
+    while (out.length < 3 && guard++ < 500) {
+      const x = lo + Math.floor(Math.random() * (hi - lo + 1));
+      if (ok(x) && out.indexOf(x) < 0) out.push(x);
+    }
+    return out;
+  }
+
+  function runNumbers(st, done) {
+    const lo = st.min != null ? st.min : 1;
+    const hi = st.max != null ? st.max : 100;
+    const total = st.count || 8;
+    const size = (hi - lo + 1) / total;
+    const targets = shuffle(
+      Array.from({ length: total }, (_, k) => {
+        const a = Math.ceil(lo + k * size);
+        const b = Math.min(hi, Math.max(a, Math.ceil(lo + (k + 1) * size) - 1));
+        return a + Math.floor(Math.random() * (b - a + 1));
+      })
+    );
+    const s = screen();
+    const h = hud(s, st.label, targets.length);
+    const { row, mid } = heroesRow();
+    const bottom = el("div", "bottom");
+    s.append(row, bottom);
+    let i = 0;
+
+    const ask = () => {
+      if (i >= targets.length) return done();
+      const n = targets[i];
+      let locked = false;
+      h.set(i);
+      const cap = el("div", "prompt-cap", st.caption || "Listen and tap the number!");
+      const card = el("div", "prompt");
+      card.append(speaker(() => numWords(n)), cap);
+      mid.replaceChildren(card);
+
+      const pills = el("div", "pills");
+      shuffle([n].concat(numChoices(n, lo, hi))).forEach((x) => {
+        const b = btn(String(x), () => {
+          if (locked || b.classList.contains("gray")) return;
+          if (x === n) {
+            locked = true;
+            right++;
+            b.classList.add("good");
+            cap.textContent = n + " = " + numWords(n);
+            sfx.good();
+            cheer();
+            say(numWords(n));
+            setTimeout(() => {
+              i++;
+              ask();
+            }, 1600);
+          } else {
+            wrong++;
+            b.classList.add("gray");
+            shake();
+            sfx.bad();
+          }
+        }, "wood pill");
+        pills.append(b);
+      });
+      bottom.replaceChildren(pills);
+      setTimeout(() => say(numWords(n)), 300);
+    };
+    ask();
+  }
+  const RUN = {
+    pick: runPick,
+    sentence: (st, d) => runItems(st, d, false),
+    spell: (st, d) => runItems(st, d, true),
+           colorSentence: runColorSentence,
+    itemSentence: runColorSentence,
+    drag: runDrag,
+        answer: runAnswer,
+            yesno: runYesNo,
+                howmany: runHowMany,
+                    choose: runChoose,
+                        letterWord: runLetterWord,
+    numbers: runNumbers,
+  };
+
+  /* ---------- congratulations ---------- */
+  function confetti() {
+    const c = el("div", "confetti");
+    const bits = ["❄️", "⭐", "☃️", "❅", "🏔️"];
+    for (let i = 0; i < 30; i++) {
+      const sp = el("span", "", bits[i % bits.length]);
+      sp.style.left = Math.random() * 100 + "%";
+      sp.style.animationDuration = 2.5 + Math.random() * 2.5 + "s";
+      sp.style.animationDelay = Math.random() * 1.5 + "s";
+      c.append(sp);
+    }
+    document.body.append(c);
+    setTimeout(() => c.remove(), 7000);
+  }
+
+  function showResults() {
+    const total = right + wrong;
+    const pct = total ? Math.round((right / total) * 100) : 0;
+    const s = screen("results");
+    s.append(el("h2", "big-title", "Congratulations!"));
+
+    const row = el("div", "heroes");
+    const mkHero = (w) => {
+      const i = el("img", "hero hop");
+      i.src = cfg.chars[w][1];
+      i.alt = w;
+      i.onerror = () => (i.style.visibility = "hidden");
+      return i;
+    };
+    const mid = el("div", "mid");
+    const box = el("div");
+    const score = el("div", "score", "0%");
+    box.append(score, el("div", "score-label", "Your score"));
+    mid.append(box);
+    row.append(mkHero("sami"), mid, mkHero("kevin"));
+    s.append(row);
+
+    const n = pct >= 90 ? 3 : pct >= 70 ? 2 : 1;
+    const stars = el("div", "stars");
+    for (let i = 0; i < 3; i++) stars.append(el("span", i < n ? "" : "off", "⭐"));
+    s.append(stars);
+
+       const msg = pct >= 90 ? "Amazing!" : pct >= 70 ? "Great job!" : "Good try!";
+    s.append(el("p", "result-msg", msg));
+
+    const r = el("div", "btn-row");
+          r.append(btn("Play again", () => start(userCfg), "wood"));
+    s.append(r);
+
+    let c = 0;
+    const stepUp = Math.max(1, Math.round(pct / 25));
+    const t = setInterval(() => {
+      c = Math.min(pct, c + stepUp);
+      score.textContent = c + "%";
+      if (c >= pct) clearInterval(t);
+    }, 40);
+
+    sfx.good();
+    say("Congratulations!");
+    confetti();
+  }
+
+  /* ---------- go! ---------- */
+  function start(config) {
+    userCfg = config;
+    cfg = Object.assign({}, DEFAULTS, config);
+    const chars = Object.assign({}, DEFAULTS.chars, config.chars || {});
+    cfg.chars = {};
+    Object.keys(chars).forEach((k) => {
+      cfg.chars[k] = chars[k].map((f) => cfg.imgPath + f);
+    });
+    app = document.getElementById("app");
+    right = 0;
+    wrong = 0;
+    if ("speechSynthesis" in window) speechSynthesis.getVoices();
+    showTitle();
+  }
+
+  return { start };
+})();

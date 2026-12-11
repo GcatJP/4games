@@ -224,7 +224,45 @@
           0 1px 0 rgba(0, 0, 0, 0.45),
           inset 0 -6px 0 rgba(0, 0, 0, 0.12);
       }
+      /* back button */
+      .back-btn {
+        position: fixed;
+        top: max(10px, env(safe-area-inset-top, 10px));
+        left: max(12px, env(safe-area-inset-left, 12px));
+        z-index: 10;
+        font-family: var(--font-chalk);
+        font-weight: bold;
+        font-size: clamp(0.95rem, 2.4vw, 1.3rem);
+        color: var(--btn-text);
+        -webkit-text-stroke: 3px var(--btn-stroke);
+        paint-order: stroke fill;
+        text-decoration: none;
+        background: var(--btn-face);
+        border: 2px solid var(--btn-border);
+        border-radius: 14px;
+        box-shadow:
+          0 4px 0 rgba(0, 0, 0, 0.45),
+          inset 0 -4px 0 rgba(0, 0, 0, 0.12);
+        padding: 6px 16px;
+        transition:
+          transform 0.1s,
+          box-shadow 0.1s,
+          background 0.15s;
+      }
+      .back-btn:active {
+        transform: translateY(3px);
+        background: #226a63;
+        box-shadow:
+          0 1px 0 rgba(0, 0, 0, 0.45),
+          inset 0 -4px 0 rgba(0, 0, 0, 0.12);
+      }
 
+      /* phones: push the header down so the back button doesn't cover Kevin */
+      @media (max-width: 600px) {
+        .header {
+          padding-top: 64px;
+        }
+      }
       /* rotate message */
       .rotate-msg {
         display: none;
@@ -246,6 +284,7 @@
         text-align: center;
         padding: 0 20px;
       }
+
       @media (orientation: landscape) and (max-width: 926px) {
         .wrap {
           display: none;
@@ -262,7 +301,7 @@
     <div class="rotate-msg">
       <p>🔄 Please rotate your device to portrait mode!</p>
     </div>
-
+    <a class="back-btn" href="../index.html">← Back</a>
     <div class="wrap">
       <div class="header">
         <!-- swap these for your Island 4 characters if you like -->
